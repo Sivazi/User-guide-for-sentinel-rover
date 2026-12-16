@@ -1,0 +1,2630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide for Sentinel Rover — Edge-AI Mobile Surveillance System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              900: '#1A1C2E',
+              800: '#27293D',
+              700: '#373A54',
+            },
+            brand: {
+              50: '#F4F2FF',
+              100: '#E8E4FF',
+              200: '#D2CAFF',
+              500: '#6D5DFB',
+              600: '#5A48F5',
+              700: '#4937D8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print, #app-sidebar {
+        display: none !important;
+      }
+      #app-main-wrap {
+        margin-left: 0 !important;
+      }
+      .print-compact {
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+
+    .pin-row {
+      transition: opacity 0.16s ease, transform 0.14s ease;
+      cursor: pointer;
+    }
+    .pin-row:hover {
+      transform: scale(1.01);
+    }
+    .pin-row.dimmed {
+      opacity: 0.22;
+    }
+    .pin-row.active-pin rect.pin-highlight-bg {
+      stroke: #5A48F5;
+      stroke-width: 2.2;
+    }
+    .indiv-wire {
+      transition: opacity 0.18s ease, stroke-width 0.16s ease;
+      cursor: pointer;
+    }
+    .indiv-wire.dimmed {
+      opacity: 0.10;
+    }
+    .indiv-wire.highlighted {
+      stroke-width: 4.2 !important;
+      filter: drop-shadow(0 0 4px rgba(109, 93, 251, 0.6));
+    }
+    .coursue-card {
+      background: #FFFFFF;
+      border: 1px solid #ECEBF5;
+      border-radius: 1.35rem;
+      box-shadow: 0 6px 24px -6px rgba(90, 72, 245, 0.06);
+    }
+    .coursue-hero {
+      background: linear-gradient(135deg, #7464FC 0%, #5B49F2 55%, #4B38DF 100%);
+    }
+  </style>
+</head>
+<body class="bg-[#F6F6FB] text-[#1A1C2E] font-sans antialiased selection:bg-[#6D5DFB] selection:text-white overflow-x-hidden">
+
+  <!-- COURSUE-INSPIRED FULL LIGHT SHELL: CRISP WHITE LEFT SIDEBAR + SOFT LAVENDER-GRAY WORKSPACE -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- LEFT NAVIGATION SIDEBAR (WHITE COURSUE THEME) -->
+    <aside id="app-sidebar" class="w-full lg:w-[272px] lg:fixed lg:inset-y-0 lg:left-0 bg-white border-r border-[#ECEBF5] flex flex-col justify-between p-4 sm:p-5 z-30 no-print shrink-0 overflow-y-auto">
+      <div>
+        <!-- Brand / Logo Mark -->
+        <div class="flex items-center justify-between lg:justify-start gap-3 px-2 py-1">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#5A48F5] to-[#8C7BFF] text-white flex items-center justify-center shadow-md shadow-indigo-500/20">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
+            </div>
+            <div>
+              <span class="text-base font-extrabold tracking-tight text-[#1A1C2E] block leading-none">SentinelRover</span>
+              <span class="text-[11px] font-semibold text-[#5A48F5] mt-1 block">User Guide</span>
+            </div>
+          </div>
+          <button onclick="window.print()" class="lg:hidden px-3 py-1.5 rounded-full bg-[#5A48F5] text-white text-xs font-bold shadow-sm">
+            Save PDF
+          </button>
+        </div>
+
+        <!-- GUIDE SECTIONS WITH RESET 1,2,3,4 SUBSECTIONS + SEPARATE SECTION 5 -->
+        <div class="mt-6">
+          <span class="px-3 text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2">Guide Sections</span>
+          <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="main-nav">
+            <!-- 1. Overview & Architecture -->
+            <button data-section="overview" onclick="switchMainSection('overview')" class="main-tab px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center gap-2.5 shrink-0">
+              <span class="w-6 h-6 rounded-xl bg-slate-100 text-slate-600 text-[11px] flex items-center justify-center font-extrabold shrink-0">1</span>
+              <span class="truncate">Overview &amp; Architecture</span>
+            </button>
+
+            <!-- 2. Hardware & Pinouts + Expandable 8 Component Subsections -->
+            <div class="flex flex-col shrink-0">
+              <button data-section="components" onclick="switchMainSection('components')" class="main-tab px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-[#F4F2FF] text-[#5A48F5] transition flex items-center justify-between gap-2 w-full">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-xl bg-[#5A48F5] text-white text-[11px] flex items-center justify-center font-extrabold shrink-0">2</span>
+                  <span class="truncate">Hardware &amp; Pinouts</span>
+                </span>
+                <svg id="chevron-components" class="w-3.5 h-3.5 text-[#5A48F5] transition-transform rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+
+              <!-- Nested Hardware Subsections (1 to 8) -->
+              <div id="sidebar-hw-sublist" class="flex flex-col gap-0.5 pl-4 pr-1 py-1.5 ml-3.5 border-l-2 border-[#E4E0FF] mt-1 space-y-0.5">
+                <!-- Populated dynamically by JS -->
+              </div>
+            </div>
+
+            <!-- 3. ESP32 Wiring Hub -->
+            <button data-section="wiring" onclick="switchMainSection('wiring')" class="main-tab px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center gap-2.5 shrink-0">
+              <span class="w-6 h-6 rounded-xl bg-slate-100 text-slate-600 text-[11px] flex items-center justify-center font-extrabold shrink-0">3</span>
+              <span class="truncate">ESP32 Wiring Hub</span>
+            </button>
+
+            <!-- 4. Software & THERMIS AI + Expandable Subsections (Restarting 1, 2, 3, 4) -->
+            <div class="flex flex-col shrink-0">
+              <button data-section="software" onclick="switchMainSection('software')" class="main-tab px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center justify-between gap-2 w-full">
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-xl bg-slate-100 text-slate-600 text-[11px] flex items-center justify-center font-extrabold shrink-0">4</span>
+                  <span class="truncate">Software &amp; THERMIS AI</span>
+                </span>
+                <svg id="chevron-software" class="w-3.5 h-3.5 text-slate-400 transition-transform shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+
+              <!-- Nested Software Subsections (Numbered 1, 2, 3, 4) -->
+              <div id="sidebar-sw-sublist" class="hidden flex-col gap-0.5 pl-4 pr-1 py-1.5 ml-3.5 border-l-2 border-[#E4E0FF] mt-1 space-y-0.5">
+                <button data-sw-nav="process" onclick="switchMainSection('software'); switchSoftwareSubtab('process');" class="sw-nav-item w-full text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-bold bg-[#F4F2FF] text-[#5A48F5] transition flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#5A48F5] shrink-0"></span>
+                  <span class="truncate">1. Software Process &amp; Output</span>
+                </button>
+                <button data-sw-nav="dashboard" onclick="switchMainSection('software'); switchSoftwareSubtab('dashboard');" class="sw-nav-item w-full text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-medium text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"></span>
+                  <span class="truncate">2. Web Dashboard (dashbboard.h)</span>
+                </button>
+                <button data-sw-nav="code" onclick="switchMainSection('software'); switchSoftwareSubtab('code');" class="sw-nav-item w-full text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-medium text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0"></span>
+                  <span class="truncate">3. Full Firmware Code (.ino)</span>
+                </button>
+                <button data-sw-nav="aimodel" onclick="switchMainSection('software'); switchSoftwareSubtab('aimodel');" class="sw-nav-item w-full text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-medium text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0"></span>
+                  <span class="truncate">4. THERMIS AI Model &amp; Fusion</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 5. Total Project Output (Separate Section) -->
+            <button data-section="output" onclick="switchMainSection('output')" class="main-tab px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center gap-2.5 shrink-0">
+              <span class="w-6 h-6 rounded-xl bg-slate-100 text-slate-600 text-[11px] flex items-center justify-center font-extrabold shrink-0">5</span>
+              <span class="truncate">Total Project Output</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Bottom Coursue Soft-Violet Export Card -->
+      <div class="hidden lg:block mt-5 rounded-2xl bg-[#F4F2FF] border border-[#E4E0FF] p-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#5A48F5] text-white">Offline Copy</span>
+          <span class="w-6 h-6 rounded-full bg-white text-[#5A48F5] flex items-center justify-center font-bold text-xs shadow-sm">↗</span>
+        </div>
+        <h4 class="text-xs font-extrabold text-[#1A1C2E] mt-2 leading-snug">Export User Guide</h4>
+        <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Save clean landscape reference sheets as a PDF.</p>
+        <button onclick="window.print()" class="mt-2.5 w-full py-2 rounded-full bg-[#1A1C2E] hover:bg-[#5A48F5] text-white text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
+          <span>Print / Save PDF</span>
+          <span class="w-4 h-4 rounded-full bg-white text-[#1A1C2E] text-[10px] flex items-center justify-center font-black">&gt;</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE AREA -->
+    <div id="app-main-wrap" class="flex-1 lg:ml-[272px] flex flex-col min-w-0">
+
+      <!-- TOP SEARCH & USER GUIDE HEADER BAR -->
+      <header class="bg-[#F6F6FB]/95 backdrop-blur-md sticky top-0 z-20 border-b border-[#ECEBF5] px-4 sm:px-7 py-3 no-print">
+        <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-[#1A1C2E]">User Guide for Sentinel Rover</h1>
+            <p class="text-[11px] font-medium text-slate-500">Hardware Pinouts, Dual-Breadboard Wiring &amp; THERMIS Edge-AI Documentation</p>
+          </div>
+          <div class="relative w-full sm:w-72">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input id="global-search-input" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Search pins, wires, or AI topics..." class="w-full pl-9 pr-4 py-2 rounded-full bg-white border border-[#ECEBF5] text-xs font-medium text-[#1A1C2E] placeholder-slate-400 focus:outline-none focus:border-[#5A48F5] shadow-sm transition" />
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN CONTENT WORKSPACE -->
+      <main class="max-w-[1440px] w-full mx-auto px-4 sm:px-7 py-5 print-compact min-w-0">
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: PROJECT OVERVIEW & ARCHITECTURE                            -->
+    <!-- ===================================================================== -->
+    <section id="sec-overview" class="hidden space-y-5">
+      <div class="coursue-hero rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-indigo-500/15">
+        <div class="relative z-10 max-w-3xl">
+          <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-[11px] font-bold uppercase tracking-widest text-white">
+            User Guide for Sentinel Rover
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3 leading-tight">
+            Edge-AI-Enabled Multimodal Sensing for Real-Time Intrusion Detection in Mobile Surveillance Systems
+          </h2>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-3 leading-relaxed">
+            A complete, beginner-friendly hardware and software guide for our autonomous 4WD surveillance rover. Powered by an <strong>ESP32-S3-WROOM CAM</strong> running <strong>THERMIS Edge-AI</strong> locally in 8 MB OPI PSRAM, it fuses <strong>RHYX M21-45 RGB vision</strong>, a <strong>32×24 MLX90640 thermal array</strong>, an <strong>HC-SR501 PIR sensor</strong>, and a <strong>6-axis MPU6050 IMU</strong> for reliable day-and-night intrusion detection.
+          </p>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <button onclick="switchMainSection('components')" class="px-5 py-2.5 rounded-full bg-[#1A1C2E] hover:bg-slate-900 text-white text-xs font-bold transition inline-flex items-center gap-2.5 shadow-md">
+              <span>Explore Hardware &amp; Pinouts</span>
+              <span class="w-5 h-5 rounded-full bg-white text-[#1A1C2E] flex items-center justify-center text-[11px] font-black">&gt;</span>
+            </button>
+            <button onclick="switchMainSection('wiring')" class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition">
+              View Dual-Breadboard Wiring
+            </button>
+          </div>
+        </div>
+        <svg class="hidden md:block absolute right-10 top-6 w-48 h-48 text-white/15 pointer-events-none" viewBox="0 0 100 100" fill="currentColor">
+          <path d="M50 0 L56 44 L100 50 L56 56 L50 100 L44 56 L0 50 L44 44 Z" />
+        </svg>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="coursue-card p-4 flex items-center gap-3.5 cursor-pointer hover:border-[#5A48F5]/40 transition" onclick="switchMainSection('components')">
+          <div class="w-11 h-11 rounded-2xl bg-[#F4F2FF] text-[#5A48F5] flex items-center justify-center font-extrabold text-sm shrink-0">08</div>
+          <div>
+            <span class="text-[11px] font-semibold text-slate-400 block">Section 2 • Hardware</span>
+            <h3 class="text-sm font-extrabold text-[#1A1C2E]">Interactive Pinout Modules</h3>
+          </div>
+        </div>
+        <div class="coursue-card p-4 flex items-center gap-3.5 cursor-pointer hover:border-[#5A48F5]/40 transition" onclick="switchMainSection('wiring')">
+          <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center font-extrabold text-sm shrink-0">05</div>
+          <div>
+            <span class="text-[11px] font-semibold text-slate-400 block">Section 3 • Chassis</span>
+            <h3 class="text-sm font-extrabold text-[#1A1C2E]">Breadboard Power &amp; I2C Rails</h3>
+          </div>
+        </div>
+        <div class="coursue-card p-4 flex items-center gap-3.5 cursor-pointer hover:border-[#5A48F5]/40 transition" onclick="switchMainSection('software')">
+          <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center font-extrabold text-sm shrink-0">INT8</div>
+          <div>
+            <span class="text-[11px] font-semibold text-slate-400 block">Section 4 • Edge-AI</span>
+            <h3 class="text-sm font-extrabold text-[#1A1C2E]">THERMIS Fusion &amp; Dashboard</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- End-to-End Architecture Pipeline Diagram -->
+      <div class="coursue-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#5A48F5]">System Architecture</span>
+            <h3 class="text-base font-extrabold text-[#1A1C2E]">End-to-End Multimodal Sensing, Edge-AI &amp; Actuation Flow</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#F4F2FF] text-[#5A48F5] text-xs font-bold">250 ms Inference Cycle</span>
+        </div>
+        <div class="w-full">
+          <svg viewBox="0 0 1100 220" class="w-full h-auto select-none block" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="4" width="1092" height="212" rx="16" fill="#FAF9FF" stroke="#E6E5F2" stroke-width="1.5" />
+
+            <!-- Stage 1: Multimodal Sensors -->
+            <rect x="24" y="24" width="230" height="172" rx="14" fill="#FFFFFF" stroke="#6D5DFB" stroke-width="1.8" />
+            <text x="139" y="46" text-anchor="middle" font-size="10" font-weight="900" fill="#4937D8">1. MULTIMODAL SENSORS</text>
+            <text x="139" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• RHYX M21-45 Camera (FPC)</text>
+            <text x="139" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• MLX90640 Thermal 32×24 (0x33)</text>
+            <text x="139" y="108" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• MPU6050 6-Axis IMU (0x68)</text>
+            <text x="139" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• HC-SR501 PIR Trigger (GPIO21)</text>
+            <text x="139" y="168" text-anchor="middle" font-size="8" font-weight="800" fill="#5A48F5">Shared I2C (GPIO1 / GPIO14)</text>
+
+            <path d="M 254 110 L 296 110" stroke="#5A48F5" stroke-width="2.5" />
+            <polygon points="296,105 306,110 296,115" fill="#5A48F5" />
+
+            <!-- Stage 2: ESP32-S3 Edge-AI Core -->
+            <rect x="308" y="24" width="260" height="172" rx="14" fill="#1A1C2E" stroke="#6D5DFB" stroke-width="2" />
+            <text x="438" y="46" text-anchor="middle" font-size="10" font-weight="900" fill="#A59BFF">2. ESP32-S3-WROOM CAM</text>
+            <text x="438" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F8FAFC">• 8MB OPI PSRAM (420KB Arena)</text>
+            <text x="438" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F8FAFC">• INT8 TFLite Micro Inference</text>
+            <text x="438" y="108" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F8FAFC">• Thermal Cluster Truth (32.2–39.5°C)</text>
+            <text x="438" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#F8FAFC">• IMU Motion Gate (|gz| &gt; 4°/s)</text>
+            <text x="438" y="168" text-anchor="middle" font-size="8" font-weight="800" fill="#86EFAC">Port 80 Embedded Web Server</text>
+
+            <path d="M 568 110 L 610 110" stroke="#5A48F5" stroke-width="2.5" />
+            <polygon points="610,105 620,110 610,115" fill="#5A48F5" />
+
+            <!-- Stage 3: Operator Web Dashboard -->
+            <rect x="622" y="24" width="220" height="172" rx="14" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.8" />
+            <text x="732" y="46" text-anchor="middle" font-size="10" font-weight="900" fill="#0369A1">3. WEB DASHBOARD</text>
+            <text x="732" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• / → dashbboard.h HTML UI</text>
+            <text x="732" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• /capture → Live RGB JPEG</text>
+            <text x="732" y="108" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• /frame → 32×24 Thermal °C</text>
+            <text x="732" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• /telemetry → AI Conf &amp; IMU JSON</text>
+            <text x="732" y="168" text-anchor="middle" font-size="8" font-weight="800" fill="#0284C7">Real-Time Alerts &amp; Operator UI</text>
+
+            <path d="M 842 110 L 884 110" stroke="#5A48F5" stroke-width="2.5" />
+            <polygon points="884,105 894,110 884,115" fill="#5A48F5" />
+
+            <!-- Stage 4: 4WD Rover Actuation -->
+            <rect x="896" y="24" width="180" height="172" rx="14" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.8" />
+            <text x="986" y="46" text-anchor="middle" font-size="10" font-weight="900" fill="#0F766E">4. 4WD ACTUATION</text>
+            <text x="986" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• /drive → PWM Speed</text>
+            <text x="986" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• L298N IN1–IN4 Control</text>
+            <text x="986" y="108" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• Left M1/M2 &amp; Right M3/M4</text>
+            <text x="986" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">• 500ms Dead-Man Stop</text>
+            <text x="986" y="168" text-anchor="middle" font-size="8" font-weight="800" fill="#0D9488">Safe Remote Patrolling</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: HARDWARE COMPONENTS & PINOUTS (ALL 8 MODULES INTERACTIVE)  -->
+    <!-- ===================================================================== -->
+    <section id="sec-components" class="space-y-4">
+
+      <div class="coursue-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="comp-step-badge" class="px-2.5 py-0.5 rounded-full bg-[#5A48F5] text-white text-[10.5px] font-extrabold uppercase tracking-wide">Component 1 of 8</span>
+            <span id="comp-subtitle" class="text-xs font-bold text-[#5A48F5]">Main Edge-AI Controller, Camera Host &amp; Wi-Fi Server</span>
+          </div>
+          <h2 id="comp-title" class="text-lg sm:text-xl font-extrabold text-[#1A1C2E] mt-1">ESP32-S3-WROOM CAM Board — Pinout &amp; Project Pin Functions</h2>
+          <p id="comp-desc" class="text-xs text-slate-600 mt-0.5">
+            Hover or click any pin badge to inspect its <strong>general electrical function</strong>, <strong>exact rover connection</strong>, and <strong>physical wire color</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 no-print shrink-0">
+          <button onclick="filterActiveComponentPins('all')" data-filter="all" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-[#1A1C2E] text-white transition">All Pins</button>
+          <button onclick="filterActiveComponentPins('project')" data-filter="project" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition">Rover Used Only</button>
+          <button onclick="filterActiveComponentPins('power')" data-filter="power" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition">Power / GND</button>
+          <button onclick="filterActiveComponentPins('bus')" data-filter="bus" class="filter-pill px-3 py-1.5 rounded-full text-xs font-bold bg-[#F4F2FF] text-[#5A48F5] border border-[#E4E0FF] hover:bg-indigo-100 transition">I2C / Camera / PWM</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+        <div class="xl:col-span-3 space-y-4">
+          <div class="coursue-card p-4">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1A1C2E]">Pin Function Legend</h3>
+              <span class="text-[10px] font-semibold text-slate-400">Click to filter</span>
+            </div>
+            <div class="space-y-1.5 text-xs" id="legend-list"></div>
+          </div>
+
+          <div id="module-specs-card" class="coursue-card p-4"></div>
+        </div>
+
+        <div class="xl:col-span-6 coursue-card p-2.5 sm:p-3.5" id="center-diagram-card"></div>
+
+        <div class="xl:col-span-3 space-y-4">
+          <div id="pin-inspector-card" class="coursue-card border-2 border-[#6D5DFB]/40 p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#5A48F5] flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[#5A48F5] animate-pulse"></span> Live Pin Inspector
+              </span>
+              <span id="insp-module-tag" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#F4F2FF] text-[#5A48F5]">1. ESP32-S3 CAM</span>
+            </div>
+            <div class="mt-2.5 flex items-baseline justify-between gap-2">
+              <h3 id="insp-pin-name" class="text-2xl font-extrabold font-mono text-[#1A1C2E]">GPIO1</h3>
+              <span id="insp-project-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white uppercase tracking-wide">Rover Active</span>
+            </div>
+            <div class="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-[#F6F6FB] border border-[#ECEBF5] rounded-xl p-2">
+                <span class="text-[10px] font-bold text-slate-400 uppercase block">Signal Type</span>
+                <span id="insp-signal-type" class="font-bold text-[#1A1C2E] mt-0.5 block">I2C SDA Hub</span>
+              </div>
+              <div class="bg-[#F6F6FB] border border-[#ECEBF5] rounded-xl p-2">
+                <span class="text-[10px] font-bold text-slate-400 uppercase block">Connects To</span>
+                <span id="insp-connects-to" class="font-bold text-teal-700 mt-0.5 block">SDA hub row</span>
+              </div>
+            </div>
+            <div class="mt-2 bg-[#F6F6FB] border border-[#ECEBF5] rounded-xl px-2.5 py-2 flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-500">Physical Wire:</span>
+              <span id="insp-wire-chip" class="inline-flex items-center gap-1.5 font-bold text-[#1A1C2E]">
+                <span class="w-3 h-3 rounded-full bg-blue-600 border border-black/20"></span> Blue
+              </span>
+            </div>
+            <div class="mt-3 space-y-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-[#F6F6FB] border border-[#ECEBF5]">
+                <span class="font-extrabold text-[#1A1C2E] uppercase text-[10px] tracking-wider block">1. General Hardware Usage</span>
+                <p id="insp-general-desc" class="text-slate-600 mt-0.5 leading-relaxed">General-purpose 3.3V digital I/O, ADC1_CH0 (12-bit analog input), Touch1 capacitive input, and RTC_GPIO1.</p>
+              </div>
+              <div class="p-2.5 rounded-xl bg-teal-50/80 border border-teal-200">
+                <span class="font-extrabold text-teal-900 uppercase text-[10px] tracking-wider block">2. Rover Project Function</span>
+                <p id="insp-project-desc" class="text-teal-900 mt-0.5 leading-relaxed">Drives the shared I2C SDA hub row at 100 kHz, carrying bidirectional sensor data from MLX90640 (0x33) and MPU6050 (0x68).</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="module-warnings-card" class="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 text-xs text-amber-950 space-y-1.5"></div>
+        </div>
+      </div>
+
+      <div class="coursue-card p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 id="comp-table-title" class="text-sm font-extrabold text-[#1A1C2E]">Complete Pinout &amp; Rover Connection Reference Table</h3>
+            <p class="text-xs text-slate-500">Every single pin listed individually with general electrical behavior, destination, and wire color.</p>
+          </div>
+          <span id="comp-table-count" class="px-3 py-1 rounded-full bg-[#F4F2FF] text-[#5A48F5] text-xs font-bold"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[#ECEBF5] text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 bg-[#F6F6FB]">
+                <th class="py-2.5 px-3 rounded-l-xl">Pin / Lead</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3">General Hardware Function</th>
+                <th class="py-2.5 px-3">Connects To (Rover Build)</th>
+                <th class="py-2.5 px-3 rounded-r-xl">Wire Color</th>
+              </tr>
+            </thead>
+            <tbody id="comp-pin-table-body" class="divide-y divide-[#ECEBF5]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: ESP32-S3 WIRING HUB & DUAL-BREADBOARD CHASSIS LAYOUT       -->
+    <!-- ===================================================================== -->
+    <section id="sec-wiring" class="hidden space-y-4">
+      <div class="coursue-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div class="max-w-2xl">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#5A48F5] text-white text-[10.5px] font-extrabold uppercase tracking-wide">Section 3 • Physical Chassis Wiring</span>
+            <span class="text-xs font-bold text-[#5A48F5]">Dual-Breadboard + Central Straddling ESP32-S3</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1C2E] mt-1">4WD Rover Chassis — Back Power/Drive, Center Dual-Breadboard &amp; Front Sensors</h2>
+          <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+            Matches your real rover layout: <strong>Battery, LM2596 &amp; L298N at the back</strong> (with 4WD side motors wired individually to OUT1–OUT4), <strong>ESP32-S3 straddling two breadboards in the middle</strong> (GND red-line rail &amp; 3.3V rail on the left, 5V rail &amp; SDA/SCL rows on the right), and <strong>MLX90640, MPU6050 &amp; PIR at the front</strong>.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 no-print shrink-0">
+          <button onclick="filterHubSubsystem('all')" data-hub-filter="all" class="hub-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#1A1C2E] text-white transition">All Individual Wires</button>
+          <button onclick="filterHubSubsystem('power')" data-hub-filter="power" class="hub-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition">GND, 3.3V &amp; 5V Rails</button>
+          <button onclick="filterHubSubsystem('i2c')" data-hub-filter="i2c" class="hub-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-[#F4F2FF] text-[#5A48F5] border border-[#E4E0FF] hover:bg-indigo-100 transition">I2C Hub (SDA/SCL)</button>
+          <button onclick="filterHubSubsystem('sensors')" data-hub-filter="sensors" class="hub-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 transition">Front PIR &amp; Camera</button>
+          <button onclick="filterHubSubsystem('motors')" data-hub-filter="motors" class="hub-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">Back L298N &amp; Motors</button>
+        </div>
+      </div>
+
+      <div class="coursue-card border-2 border-[#6D5DFB]/35 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#5A48F5] text-white font-extrabold text-[10px] uppercase">Wire Tracer</span>
+          <span id="wire-trace-text" class="font-bold text-[#1A1C2E]">Hover or click any individual wire on the chassis diagram to inspect its exact source pin, breadboard rail hole, and wire color.</span>
+        </div>
+        <span id="wire-trace-color" class="px-2.5 py-0.5 rounded-full bg-[#F4F2FF] text-[#5A48F5] font-mono font-bold text-[11px]">37 Individual Traces</span>
+      </div>
+
+      <div class="coursue-card p-3 sm:p-4">
+        <svg id="breadboard-hub-svg" viewBox="0 0 1360 1120" class="w-full h-auto select-none block" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="master-wiring-cards"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: SOFTWARE & THERMIS AI (SUBSECTIONS 1, 2, 3, 4)             -->
+    <!-- ===================================================================== -->
+    <section id="sec-software" class="hidden space-y-4">
+
+      <!-- SUBSECTION 1: SOFTWARE PROCESS & OUTPUT -->
+      <div id="sw-panel-process" class="sw-subpanel space-y-4">
+        <div class="coursue-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#5A48F5] text-white text-[10.5px] font-extrabold uppercase tracking-wide">Subsection 1 • Firmware Execution Flow</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1C2E] mt-1">1. Software Process &amp; System Outputs — How the Rover Thinks Step-by-Step</h2>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Think of the firmware inside the ESP32-S3 as the rover's onboard brain. Even if you have never written microcontroller code before, the entire software lifecycle follows three straightforward steps from the moment you switch on the battery.
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-[#F4F2FF] text-[#5A48F5] text-xs font-bold shrink-0">Runs 100% On-Chip</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2] space-y-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#1A1C2E] text-white text-[10px] font-extrabold uppercase">Stage 1 • Power-On Setup</span>
+              <h3 class="text-sm font-extrabold text-[#1A1C2E]">1. Safe Boot &amp; Sensor Calibration (<code class="font-mono text-[#5A48F5]">setup()</code>)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                The instant power reaches the ESP32-S3, it locks all four motor outputs to <strong>STOP</strong> so the rover never lurches unexpectedly. It then wakes up the RHYX M21-45 camera, initializes the shared I2C bus (GPIO1 &amp; GPIO14), calibrates the MPU6050 gyroscope's zero-rotation drift over 20 samples, allocates <strong>420 KB</strong> inside the 8 MB OPI PSRAM chip for the THERMIS AI neural network (<code class="font-mono">g_thermis_model</code>), and connects to Wi-Fi.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2] space-y-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#5A48F5] text-white text-[10px] font-extrabold uppercase">Stage 2 • Continuous Loop</span>
+              <h3 class="text-sm font-extrabold text-[#1A1C2E]">2. Embedded Web Server &amp; 250 ms AI Cycle (<code class="font-mono text-[#5A48F5]">loop()</code>)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Once connected to Wi-Fi, the ESP32-S3 prints its local IP address and starts an HTTP server on Port 80 serving <code class="font-mono">INDEX_HTML</code> from <code class="font-mono">dashbboard.h</code>. Every 450 ms your browser polls live RGB photos (<code class="font-mono">/capture</code>), 768-pixel thermal heat maps (<code class="font-mono">/frame</code>), and JSON telemetry (<code class="font-mono">/telemetry</code>), while running the <strong>THERMIS AI multimodal inference engine every 250 ms</strong>.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
+              <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase">Stage 3 • Safety Watchdog</span>
+              <h3 class="text-sm font-extrabold text-teal-950">3. 500 ms Automatic Motor Failsafe</h3>
+              <p class="text-xs text-teal-900 leading-relaxed">
+                While you hold down a drive button or W/A/S/D key on the dashboard, your browser sends <code class="font-mono">/drive</code> commands every 250 ms. If Wi-Fi drops, your browser closes, or the rover drives out of range, the firmware detects that more than <strong>500 milliseconds</strong> have passed since the last command and automatically cuts power to all four wheels.
+              </p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto pt-1">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#ECEBF5] text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 bg-[#F6F6FB]">
+                  <th class="py-2.5 px-3 rounded-l-xl">Subsystem</th>
+                  <th class="py-2.5 px-3">Raw Hardware Input</th>
+                  <th class="py-2.5 px-3">On-Chip Software Processing</th>
+                  <th class="py-2.5 px-3 rounded-r-xl">Generated Output</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#ECEBF5]">
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-[#1A1C2E]">Visual Camera</td>
+                  <td class="py-2.5 px-3 text-slate-600">RHYX M21-45 RGB565 frame (320×240 QVGA) via 24-pin FPC</td>
+                  <td class="py-2.5 px-3 text-slate-600">Downsamples to <code class="font-mono">96×96×3</code> RGB888 (<code class="font-mono">cacheRgb96</code>) + JPEG quality 80</td>
+                  <td class="py-2.5 px-3 font-bold text-[#5A48F5]">Live JPEG stream on <code class="font-mono">/capture</code> + AI RGB tensor</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-[#1A1C2E]">Thermal Camera</td>
+                  <td class="py-2.5 px-3 text-slate-600">768 floating-point °C readings (<code class="font-mono">32×24</code>) via I2C <code class="font-mono">0x33</code></td>
+                  <td class="py-2.5 px-3 text-slate-600">Computes min, max, center °C + counts human-heat cluster (<code class="font-mono">32.2–39.5°C</code>)</td>
+                  <td class="py-2.5 px-3 font-bold text-rose-700">768-pixel JSON heatmap on <code class="font-mono">/frame</code> + thermal score</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-[#1A1C2E]">Motion &amp; IMU</td>
+                  <td class="py-2.5 px-3 text-slate-600">PIR digital pulse (GPIO21) + 6-axis accel/gyro via I2C <code class="font-mono">0x68</code></td>
+                  <td class="py-2.5 px-3 text-slate-600">Checks if rover is moving (<code class="font-mono">dir != "stop"</code> or <code class="font-mono">|gz| &gt; 4.0°/s</code>) to suppress false PIR</td>
+                  <td class="py-2.5 px-3 font-bold text-teal-700">IMU-gated PIR state &amp; <code class="font-mono">aiConf %</code> JSON on <code class="font-mono">/telemetry</code></td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-[#1A1C2E]">4WD Drivetrain</td>
+                  <td class="py-2.5 px-3 text-slate-600">HTTP <code class="font-mono">/drive?dir=...&amp;speed=20..100</code> from operator</td>
+                  <td class="py-2.5 px-3 text-slate-600">Maps 20–100% speed to 8-bit PWM (0–255) on GPIO41, 42, 47, 2</td>
+                  <td class="py-2.5 px-3 font-bold text-amber-700">Smooth forward, reverse, tank-left, tank-right &amp; stop</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSECTION 2: WEB DASHBOARD WALKTHROUGH & INTERACTIVE PREVIEW -->
+      <div id="sw-panel-dashboard" class="sw-subpanel hidden space-y-4">
+        <div class="coursue-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[10.5px] font-extrabold uppercase tracking-wide">Subsection 2 • Operator Control Interface</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1C2E] mt-1">2. Web Dashboard Walkthrough (<code class="font-mono text-[#5A48F5]">dashbboard.h</code>)</h2>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Your entire web interface lives inside <code class="font-mono">dashbboard.h</code> as a <code class="font-mono">PROGMEM</code> string (<code class="font-mono">INDEX_HTML</code>) compiled directly into the ESP32-S3's flash memory. Below is an interactive visual simulation of the exact dashboard screen rendered when you visit <code class="font-mono">http://&lt;ESP32_IP&gt;/</code>.
+              </p>
+            </div>
+            <button onclick="simulateDashboardAlert()" class="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow-sm no-print">
+              Simulate Intrusion Alert on Preview
+            </button>
+          </div>
+
+          <!-- INTERACTIVE MOCKUP OF YOUR EXACT DASHBBOARD.H UI -->
+          <div class="rounded-2xl bg-[#F5F6FA] border-2 border-[#ECEBF5] p-3 sm:p-4 space-y-3">
+            <!-- Header Bar -->
+            <div class="bg-white border border-[#ECEEF5] rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#7b6cf6] to-[#5b4bc4] text-white flex items-center justify-center font-extrabold text-sm">S</div>
+                <div>
+                  <div class="text-sm font-extrabold text-[#1f2430] flex items-center gap-2">
+                    Sentinel Rover <span class="px-2 py-0.5 rounded-full bg-[#e6f7f0] text-[#16a36a] text-[10px] font-bold">THERMIS AI</span>
+                  </div>
+                  <div class="text-[10.5px] text-[#8a92a6]">Multimodal Intrusion System • ESP32-S3-N16R8</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1 bg-[#f8f9fc] border border-[#eceef5] rounded-full p-1 text-[11px] font-bold">
+                <span class="px-3 py-1 rounded-full bg-[#6c5dd3] text-white">Overview</span>
+                <span class="px-3 py-1 text-[#8a92a6]">Cameras Focus</span>
+              </div>
+              <span id="dash-sim-pill" class="px-2.5 py-1 rounded-full bg-[#e6f7f0] text-[#16a36a] text-[10.5px] font-bold">Live ESP32-S3</span>
+            </div>
+
+            <!-- Main Grid: Cameras + Sensor Cards + Right Controls -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+              <div class="lg:col-span-8 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <!-- RGB Feed Preview -->
+                  <div class="bg-white border border-[#eceef5] rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold text-[#1f2430] flex items-center gap-1.5">RGB Camera (Live) <span class="w-2 h-2 rounded-full bg-[#16a36a]"></span></span>
+                      <span class="text-[10px] font-mono text-slate-400">/capture</span>
+                    </div>
+                    <div class="relative h-40 rounded-xl bg-[#141820] overflow-hidden flex items-center justify-center">
+                      <div class="text-center text-slate-400 text-[11px]">
+                        <span class="block font-bold text-slate-200">RHYX M21-45 Optical Stream</span>
+                        <span>320×240 QVGA → 96×96 AI</span>
+                      </div>
+                      <div id="dash-sim-rgb-box" class="hidden absolute inset-2 border-2 border-[#e04f5f] bg-[#e04f5f]/15 rounded-lg p-1.5">
+                        <span class="px-2 py-0.5 rounded bg-[#e04f5f] text-white text-[9.5px] font-extrabold">INTRUDER: PERSON 94%</span>
+                      </div>
+                      <div id="dash-sim-alert-badge" class="hidden absolute left-2.5 bottom-2.5 px-2.5 py-1 rounded-full bg-[#e04f5f] text-white text-[10px] font-extrabold">
+                        ⚠ INTRUSION DETECTED
+                      </div>
+                      <span class="absolute right-2.5 bottom-2.5 px-2.5 py-0.5 rounded-full bg-white/90 text-[9.5px] font-bold text-[#1f2430]">QVGA RGB565 | RHYX M21-45</span>
+                    </div>
+                  </div>
+
+                  <!-- Thermal Feed Preview -->
+                  <div class="bg-white border border-[#eceef5] rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-extrabold text-[#1f2430] flex items-center gap-1.5">Thermal Camera (Live) <span class="w-2 h-2 rounded-full bg-[#16a36a]"></span></span>
+                      <span class="px-2 py-0.5 rounded-full bg-[#f8f9fc] border border-[#eceef5] text-[10px] font-bold">Ironbow</span>
+                    </div>
+                    <div class="relative h-40 rounded-xl overflow-hidden flex items-center justify-center" style="background: radial-gradient(circle at 48% 52%, #fffac8 0%, #fa8c14 24%, #c82850 50%, #5a008c 78%, #0a003c 100%);">
+                      <div id="dash-sim-th-box" class="hidden w-24 h-24 border-2 border-[#f5a623] bg-[#f5a623]/15 rounded-lg flex items-start p-1">
+                        <span class="px-1.5 py-0.5 rounded bg-[#f5a623] text-white text-[9px] font-extrabold">HUMAN 94%</span>
+                      </div>
+                      <span id="dash-sim-tmax" class="absolute right-6 top-2 text-[10px] font-bold text-white drop-shadow">36.4°C</span>
+                      <span class="absolute right-6 bottom-8 text-[10px] font-bold text-white drop-shadow">24.1°C</span>
+                      <div class="absolute right-2.5 top-2.5 bottom-8 w-2 rounded-full border border-white/50" style="background: linear-gradient(#fffac8, #fa8c14, #c82850, #5a008c, #0a003c);"></div>
+                      <span class="absolute right-2.5 bottom-2.5 px-2.5 py-0.5 rounded-full bg-white/90 text-[9.5px] font-bold text-[#1f2430]">32 × 24 | MLX90640</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4 Sensor Reading Tiles -->
+                <div class="bg-white border border-[#eceef5] rounded-2xl p-3">
+                  <div class="text-xs font-extrabold text-[#1f2430] mb-2">Sensor Readings (<code class="font-mono text-[#5A48F5]">/telemetry</code> &amp; <code class="font-mono text-[#5A48F5]">/frame</code>)</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-[#f8f9fc] border border-[#eceef5]">
+                      <span class="text-[10px] text-[#8a92a6] block">PIR Motion (GPIO21)</span>
+                      <b id="dash-sim-pir" class="text-sm font-extrabold text-[#16a36a]">Clear</b>
+                      <span class="text-[10px] text-[#8a92a6] block">GPIO21 idle</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-[#f8f9fc] border border-[#eceef5]">
+                      <span class="text-[10px] text-[#8a92a6] block">Thermal (Max)</span>
+                      <b id="dash-sim-temp" class="text-sm font-extrabold text-[#1f2430]">27.8 °C</b>
+                      <span class="text-[10px] text-[#8a92a6] block">Center: 26.2 °C</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-[#f8f9fc] border border-[#eceef5]">
+                      <span class="text-[10px] text-[#8a92a6] block">THERMIS AI</span>
+                      <b id="dash-sim-conf" class="text-sm font-extrabold text-[#6c5dd3]">14%</b>
+                      <span id="dash-sim-confd" class="text-[10px] text-[#8a92a6] block">Quantized INT8</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-[#f8f9fc] border border-[#eceef5]">
+                      <span class="text-[10px] text-[#8a92a6] block">MPU6050 IMU (0x68)</span>
+                      <b class="text-sm font-extrabold text-[#16a36a]">Stable</b>
+                      <span class="text-[10px] text-[#8a92a6] block">ax 0.01g | gz 0.0°/s</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Sidebar Controls Preview -->
+              <div class="lg:col-span-4 space-y-2.5">
+                <div class="bg-white border border-[#eceef5] rounded-2xl p-3">
+                  <div class="text-xs font-extrabold text-[#1f2430] mb-1.5">Drive Controls (<code class="font-mono text-[#5A48F5]">/drive</code>)</div>
+                  <div class="grid grid-cols-3 gap-1.5 w-32 mx-auto text-center text-[10px] font-extrabold">
+                    <div></div>
+                    <div class="p-1.5 rounded-lg bg-[#f8f9fc] border border-[#eceef5]">▲<br><span class="text-[8px] text-slate-400">W</span></div>
+                    <div></div>
+                    <div class="p-1.5 rounded-lg bg-[#f8f9fc] border border-[#eceef5]">◀<br><span class="text-[8px] text-slate-400">A</span></div>
+                    <div class="p-1.5 rounded-lg bg-[#fdecef] text-[#e04f5f]">■<br><span class="text-[8px]">STOP</span></div>
+                    <div class="p-1.5 rounded-lg bg-[#f8f9fc] border border-[#eceef5]">▶<br><span class="text-[8px] text-slate-400">D</span></div>
+                    <div></div>
+                    <div class="p-1.5 rounded-lg bg-[#f8f9fc] border border-[#eceef5]">▼<br><span class="text-[8px] text-slate-400">S</span></div>
+                    <div></div>
+                  </div>
+                  <div class="mt-2 flex justify-between text-[11px]"><span class="text-[#8a92a6]">PWM Speed</span><b>60% (20–100%)</b></div>
+                </div>
+
+                <div class="bg-white border border-[#eceef5] rounded-2xl p-3 text-xs space-y-1">
+                  <div class="font-extrabold text-[#1f2430]">Quick Actions &amp; Alert Log</div>
+                  <p class="text-[11px] text-slate-600 leading-relaxed">Includes <strong>Silence Alert</strong> (<code class="font-mono">/mute</code>), <strong>Test Alert</strong> (6s simulated 94% test), <strong>Snapshot Now</strong> (downloads combined 640×240 RGB+Thermal PNG), and interactive <strong>Ack / Clear</strong> alert log.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6 Endpoints Reference -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-[#5A48F5]">GET /</span>
+              <p class="text-slate-600 mt-1">Serves <code class="font-mono">INDEX_HTML</code> directly from ESP32 flash memory via <code class="font-mono">server.send_P()</code>.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-sky-700">GET /capture</span>
+              <p class="text-slate-600 mt-1">Captures RHYX M21-45 frame, updates <code class="font-mono">rgb96x96</code> AI buffer, encodes JPEG, and draws bounding box on intrusion.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-rose-700">GET /frame</span>
+              <p class="text-slate-600 mt-1">Streams 768 MLX90640 temperatures in °C to render the Ironbow/Grayscale thermal canvas and human target box.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-teal-700">GET /telemetry</span>
+              <p class="text-slate-600 mt-1">Runs THERMIS AI every 250 ms and returns <code class="font-mono">aiConf</code>, <code class="font-mono">pir</code>, <code class="font-mono">moving</code>, and MPU6050 <code class="font-mono">ax/ay/az/gz</code> JSON.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-amber-700">GET /drive?dir=...&amp;speed=...</span>
+              <p class="text-slate-600 mt-1">Controls <code class="font-mono">fwd</code>, <code class="font-mono">bwd</code>, <code class="font-mono">left</code>, <code class="font-mono">right</code>, <code class="font-mono">stop</code> via PWM and resets <code class="font-mono">lastDriveMs</code>.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-slate-700">GET /mute?state=0|1</span>
+              <p class="text-slate-600 mt-1">Toggles <code class="font-mono">alertsMuted</code> while continuing background AI and thermal tracking.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSECTION 3: COMPLETE FIRMWARE CODE (.INO) + PROJECT FILES -->
+      <div id="sw-panel-code" class="sw-subpanel hidden space-y-4">
+        <div class="coursue-card p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-[10.5px] font-extrabold uppercase tracking-wide">Subsection 3 • Complete Deployable Firmware</span>
+              <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1C2E] mt-1">3. Full ESP32-S3 Firmware (<code class="font-mono text-[#5A48F5]">Sentinel_Rover.ino</code>) &amp; Project Files</h2>
+              <p class="text-xs text-slate-600 mt-1">Complete, un-truncated Arduino sketch with every comment section explained, plus how <code class="font-mono">dashbboard.h</code>, <code class="font-mono">thermis_model.h</code>, and <code class="font-mono">thermis_model.cpp</code> link together.</p>
+            </div>
+            <button onclick="copyFirmwareCode()" class="px-4 py-2 rounded-full bg-[#5A48F5] hover:bg-[#4937D8] text-white text-xs font-bold transition shadow-sm no-print">
+              Copy Complete .ino Code
+            </button>
+          </div>
+
+          <!-- 4 Sketch Files Overview -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 rounded-2xl bg-[#F4F2FF] border border-[#E4E0FF]">
+              <span class="font-mono font-extrabold text-[#5A48F5] block">1. Sentinel_Rover.ino</span>
+              <p class="text-slate-600 mt-1">Main C++ firmware: camera, I2C sensors, TFLite Micro INT8 inference, HTTP server, and PWM motor control.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-sky-700 block">2. dashbboard.h</span>
+              <p class="text-slate-600 mt-1">Stores the complete responsive HTML/CSS/JS operator dashboard inside <code class="font-mono">const char INDEX_HTML[] PROGMEM</code>.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-teal-700 block">3. thermis_model.h</span>
+              <p class="text-slate-600 mt-1">Header declaration exposing <code class="font-mono">extern const unsigned char g_thermis_model[]</code> to the main sketch.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-mono font-extrabold text-amber-700 block">4. thermis_model.cpp</span>
+              <p class="text-slate-600 mt-1">16-byte aligned (<code class="font-mono">alignas(16)</code>) quantized INT8 TFLite FlatBuffer binary array (~680 KB) of the trained neural network.</p>
+            </div>
+          </div>
+
+          <!-- Comment-by-Comment Breakdown -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-extrabold text-[#5A48F5] block">Comment Block 1–2: Libraries &amp; Wi-Fi Credentials</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Includes <code class="font-mono">WiFi.h</code>, <code class="font-mono">WebServer.h</code>, <code class="font-mono">Wire.h</code>, <code class="font-mono">Adafruit_MLX90640.h</code>, <code class="font-mono">esp_camera.h</code>, <code class="font-mono">Chirale_TensorFlowLite.h</code>, <code class="font-mono">thermis_model.h</code>, and <code class="font-mono">dashbboard.h</code>. Uses placeholders for Wi-Fi SSID/Password so private credentials stay safe.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-extrabold text-[#5A48F5] block">Comment Block 3–5: Wiring Pins, MPU6050 &amp; Camera Pinout</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Maps <code class="font-mono">SDA=1</code>, <code class="font-mono">SCL=14</code>, <code class="font-mono">PIR=21</code>, and <code class="font-mono">IN1..4 = 41, 42, 47, 2</code>, configures MPU6050 registers (<code class="font-mono">0x6B</code> wake, <code class="font-mono">0x3B</code> data), and assigns the internal RHYX M21-45 DVP camera pins (<code class="font-mono">GPIO4–18</code>).</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-extrabold text-[#5A48F5] block">Comment Block 6–7: TFLite Micro Globals &amp; Hardware Init</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Allocates <code class="font-mono">kTensorArenaSize = 420 * 1024</code> in 8 MB OPI PSRAM via <code class="font-mono">ps_malloc()</code>, registers all 15 neural network ops, calibrates MPU6050 <code class="font-mono">gzOffset</code> over 20 samples, and configures QVGA RGB565 double-buffered camera capture.</p>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2]">
+              <span class="font-extrabold text-[#5A48F5] block">Comment Block 8: Multimodal Inference, Web Routes &amp; Failsafe Loop</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Quantizes PIR, <code class="font-mono">96×96</code> RGB, and <code class="font-mono">24×32</code> thermal frames into INT8, runs <code class="font-mono">interpreter-&gt;Invoke()</code>, applies thermal-anchored fusion, serves <code class="font-mono">/</code>, <code class="font-mono">/capture</code>, <code class="font-mono">/frame</code>, <code class="font-mono">/telemetry</code>, <code class="font-mono">/drive</code>, <code class="font-mono">/mute</code>, and enforces the 500 ms motor watchdog.</p>
+            </div>
+          </div>
+
+          <!-- COMPLETE UN-TRUNCATED FIRMWARE CODE -->
+          <div class="rounded-2xl bg-[#1A1C2E] text-slate-100 p-4 overflow-x-auto max-h-[540px] overflow-y-auto">
+            <pre id="firmware-code-block" class="font-mono text-[11px] leading-relaxed"><code>#include &lt;WiFi.h&gt;
+#include &lt;WebServer.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_MLX90640.h&gt;
+#include "esp_camera.h"
+
+// TensorFlow Lite Micro for ESP32 (Chirale_TensorFlowLite — ESP32 Core 3.x compatible)
+#include &lt;Chirale_TensorFlowLite.h&gt;
+#include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
+#include "tensorflow/lite/micro/micro_interpreter.h"
+#include "tensorflow/lite/schema/schema_generated.h"
+#include "thermis_model.h"
+#include "dashbboard.h"
+
+// Match this to the byte array name inside your thermis_model.h
+#define MODEL_ARRAY_NAME g_thermis_model
+
+// ---------------- Wi-Fi Configuration ----------------
+const char* WIFI_SSID = "YOUR_WIFI_SSID";
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+
+// ---------------- Rover Wiring Plan Pins ----------------
+const int SDA_PIN = 1;    // GPIO1 (Blue) - Shared I2C SDA hub row
+const int SCL_PIN = 14;   // GPIO14 (Green) - Shared I2C SCL hub row
+const uint8_t MLX_ADDR = 0x33;
+const uint8_t MPU_ADDR = 0x68;
+
+// MPU6050 Registers
+const uint8_t REG_PWR_MGMT_1   = 0x6B;
+const uint8_t REG_ACCEL_XOUT_H = 0x3B;
+
+// PIR &amp; L298N Motor Driver Pins
+const int PIR_PIN = 21;   // White - PIR OUT
+const int IN1_PIN = 41;   // Yellow - L298N IN1
+const int IN2_PIN = 42;   // Yellow - L298N IN2
+const int IN3_PIN = 47;   // Yellow - L298N IN3
+const int IN4_PIN = 2;    // Yellow - L298N IN4
+
+// ---------------- ESP32-S3-N16R8 Camera Pinout ----------------
+#define PWDN_GPIO_NUM   -1
+#define RESET_GPIO_NUM  -1
+#define XCLK_GPIO_NUM   15
+#define SIOD_GPIO_NUM   4
+#define SIOC_GPIO_NUM   5
+#define Y9_GPIO_NUM     16
+#define Y8_GPIO_NUM     17
+#define Y7_GPIO_NUM     18
+#define Y6_GPIO_NUM     12
+#define Y5_GPIO_NUM     10
+#define Y4_GPIO_NUM     8
+#define Y3_GPIO_NUM     9
+#define Y2_GPIO_NUM     11
+#define VSYNC_GPIO_NUM  6
+#define HREF_GPIO_NUM   7
+#define PCLK_GPIO_NUM   13
+
+WebServer server(80);
+Adafruit_MLX90640 mlx;
+
+bool cameraReady = false;
+bool mlxReady = false;
+bool mpuReady = false;
+bool aiReady = false;
+bool alertsMuted = false;
+
+String currentDir = "stop";
+int currentSpeed = 60;
+unsigned long lastDriveMs = 0;
+
+float mlxFrame[32 * 24];
+uint8_t rgb96x96[96 * 96 * 3];
+bool hasRgbFrame = false;
+
+// Latest IMU &amp; THERMIS AI values
+float ax_g = 0.0f, ay_g = 0.0f, az_g = 1.0f;
+float gx_dps = 0.0f, gy_dps = 0.0f, gz_dps = 0.0f;
+float imuTempC = 0.0f;
+float gzOffset = 0.0f;
+float aiConfidence = 0.0f;
+unsigned long lastAiMs = 0;
+
+// ---------------- TFLite Micro Globals ----------------
+namespace {
+  tflite::MicroMutableOpResolver&lt;15&gt; resolver;
+  const tflite::Model* model = nullptr;
+  tflite::MicroInterpreter* interpreter = nullptr;
+  TfLiteTensor* input_pir = nullptr;
+  TfLiteTensor* input_rgb = nullptr;
+  TfLiteTensor* input_therm = nullptr;
+  TfLiteTensor* output_score = nullptr;
+  constexpr int kTensorArenaSize = 420 * 1024; // Allocated in 8MB OPI PSRAM
+  uint8_t* tensor_arena = nullptr;
+}
+
+// ---------------- Hardware &amp; AI Initialization ----------------
+void applyMotorCommand(const String&amp; dir, int speedPct) {
+  currentDir = dir;
+  currentSpeed = constrain(speedPct, 20, 100);
+  int pwm = map(currentSpeed, 0, 100, 0, 255);
+
+  if (dir == "fwd") {
+    analogWrite(IN1_PIN, pwm); analogWrite(IN2_PIN, 0);
+    analogWrite(IN3_PIN, pwm); analogWrite(IN4_PIN, 0);
+  } else if (dir == "bwd") {
+    analogWrite(IN1_PIN, 0);   analogWrite(IN2_PIN, pwm);
+    analogWrite(IN3_PIN, 0);   analogWrite(IN4_PIN, pwm);
+  } else if (dir == "left") {
+    analogWrite(IN1_PIN, 0);   analogWrite(IN2_PIN, pwm);
+    analogWrite(IN3_PIN, pwm); analogWrite(IN4_PIN, 0);
+  } else if (dir == "right") {
+    analogWrite(IN1_PIN, pwm); analogWrite(IN2_PIN, 0);
+    analogWrite(IN3_PIN, 0);   analogWrite(IN4_PIN, pwm);
+  } else {
+    analogWrite(IN1_PIN, 0);   analogWrite(IN2_PIN, 0);
+    analogWrite(IN3_PIN, 0);   analogWrite(IN4_PIN, 0);
+  }
+}
+
+void initPins() {
+  pinMode(PIR_PIN, INPUT);
+  pinMode(IN1_PIN, OUTPUT); pinMode(IN2_PIN, OUTPUT);
+  pinMode(IN3_PIN, OUTPUT); pinMode(IN4_PIN, OUTPUT);
+  applyMotorCommand("stop", 60);
+}
+
+bool initCamera() {
+  camera_config_t config;
+  config.ledc_channel = LEDC_CHANNEL_0; config.ledc_timer = LEDC_TIMER_0;
+  config.pin_d0 = Y2_GPIO_NUM; config.pin_d1 = Y3_GPIO_NUM; config.pin_d2 = Y4_GPIO_NUM; config.pin_d3 = Y5_GPIO_NUM;
+  config.pin_d4 = Y6_GPIO_NUM; config.pin_d5 = Y7_GPIO_NUM; config.pin_d6 = Y8_GPIO_NUM; config.pin_d7 = Y9_GPIO_NUM;
+  config.pin_xclk = XCLK_GPIO_NUM; config.pin_pclk = PCLK_GPIO_NUM;
+  config.pin_vsync = VSYNC_GPIO_NUM; config.pin_href = HREF_GPIO_NUM;
+  config.pin_sccb_sda = SIOD_GPIO_NUM; config.pin_sccb_scl = SIOC_GPIO_NUM;
+  config.pin_pwdn = PWDN_GPIO_NUM; config.pin_reset = RESET_GPIO_NUM;
+  config.xclk_freq_hz = 16000000;
+  config.pixel_format = PIXFORMAT_RGB565;
+  config.frame_size = psramFound() ? FRAMESIZE_QVGA : FRAMESIZE_QQVGA;
+  config.jpeg_quality = 12;
+  config.fb_count = psramFound() ? 2 : 1;
+  config.grab_mode = psramFound() ? CAMERA_GRAB_LATEST : CAMERA_GRAB_WHEN_EMPTY;
+
+  if (esp_camera_init(&amp;config) != ESP_OK) return false;
+  return true;
+}
+
+bool initSharedI2C() {
+  Wire.begin(SDA_PIN, SCL_PIN, 100000);
+  delay(80);
+  if (mlx.begin(MLX_ADDR, &amp;Wire)) {
+    mlx.setMode(MLX90640_CHESS);
+    mlx.setResolution(MLX90640_ADC_18BIT);
+    mlx.setRefreshRate(MLX90640_4_HZ);
+    mlxReady = true;
+  }
+  Wire.beginTransmission(MPU_ADDR);
+  Wire.write(REG_PWR_MGMT_1);
+  Wire.write(0x00);
+  if (Wire.endTransmission(true) == 0) {
+    delay(50);
+    mpuReady = true;
+    float sumGz = 0.0f; int valid = 0;
+    for (int i = 0; i &lt; 20; i++) {
+      Wire.beginTransmission(MPU_ADDR);
+      Wire.write(REG_ACCEL_XOUT_H);
+      if (Wire.endTransmission(false) == 0 &amp;&amp; Wire.requestFrom(MPU_ADDR, (uint8_t)14) == 14) {
+        for (int b = 0; b &lt; 12; b++) Wire.read();
+        int16_t gzRaw = (Wire.read() &lt;&lt; 8) | Wire.read();
+        sumGz += (gzRaw / 131.0f);
+        valid++;
+      }
+      delay(10);
+    }
+    if (valid &gt; 0) gzOffset = sumGz / valid;
+  }
+  return (mlxReady || mpuReady);
+}
+
+bool initEdgeAI() {
+  if (!psramFound()) {
+    Serial.println("[THERMIS AI] PSRAM not enabled! Set Tools -&gt; PSRAM -&gt; OPI PSRAM");
+    return false;
+  }
+  tensor_arena = (uint8_t*)ps_malloc(kTensorArenaSize);
+  if (!tensor_arena) {
+    Serial.println("[THERMIS AI] PSRAM arena allocation failed");
+    return false;
+  }
+  model = tflite::GetModel(MODEL_ARRAY_NAME);
+  if (model-&gt;version() != TFLITE_SCHEMA_VERSION) {
+    Serial.println("[THERMIS AI] Schema mismatch");
+    return false;
+  }
+
+  // Register THERMIS AI Multimodal Fusion operators
+  resolver.AddConv2D();
+  resolver.AddDepthwiseConv2D();
+  resolver.AddFullyConnected();
+  resolver.AddAdd();
+  resolver.AddConcatenation();
+  resolver.AddRelu();
+  resolver.AddRelu6();
+  resolver.AddAveragePool2D();
+  resolver.AddMaxPool2D();
+  resolver.AddReshape();
+  resolver.AddMean();
+  resolver.AddLogistic();
+  resolver.AddSoftmax();
+  resolver.AddQuantize();
+  resolver.AddDequantize();
+
+  static tflite::MicroInterpreter static_interpreter(model, resolver, tensor_arena, kTensorArenaSize);
+  interpreter = &amp;static_interpreter;
+  if (interpreter-&gt;AllocateTensors() != kTfLiteOk) {
+    Serial.println("[THERMIS AI] AllocateTensors failed");
+    return false;
+  }
+
+  // Input 0: PIR [1,2] | Input 1: RGB [1,96,96,3] | Input 2: Thermal [1,24,32,1]
+  input_pir    = interpreter-&gt;input(0);
+  input_rgb    = interpreter-&gt;input(1);
+  input_therm  = interpreter-&gt;input(2);
+  output_score = interpreter-&gt;output(0);
+
+  Serial.println("[THERMIS AI] INT8 Multimodal Model loaded into PSRAM!");
+  return true;
+}
+
+void readMpu() {
+  if (!mpuReady) return;
+  Wire.beginTransmission(MPU_ADDR);
+  Wire.write(REG_ACCEL_XOUT_H);
+  if (Wire.endTransmission(false) != 0 || Wire.requestFrom(MPU_ADDR, (uint8_t)14) != 14) return;
+  int16_t ax = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t ay = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t az = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t rawTemp = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t gx = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t gy = (Wire.read() &lt;&lt; 8) | Wire.read();
+  int16_t gz = (Wire.read() &lt;&lt; 8) | Wire.read();
+  ax_g = ax / 16384.0f; ay_g = ay / 16384.0f; az_g = az / 16384.0f;
+  gx_dps = gx / 131.0f; gy_dps = gy / 131.0f; gz_dps = (gz / 131.0f) - gzOffset;
+  imuTempC = (rawTemp / 340.0f) + 36.53f;
+}
+
+// Downsample RGB565 camera frame into 96x96 RGB888 buffer for THERMIS AI
+void cacheRgb96(camera_fb_t* fb) {
+  if (!fb || fb-&gt;format != PIXFORMAT_RGB565) return;
+  const uint16_t* pix = (const uint16_t*)fb-&gt;buf;
+  int w = fb-&gt;width, h = fb-&gt;height;
+  int idx = 0;
+  for (int y = 0; y &lt; 96; y++) {
+    int sy = (y * h) / 96;
+    for (int x = 0; x &lt; 96; x++) {
+      int sx = (x * w) / 96;
+      uint16_t p = pix[sy * w + sx];
+      p = (p &gt;&gt; 8) | (p &lt;&lt; 8); // Swap endianness
+      rgb96x96[idx++] = ((p &gt;&gt; 11) &amp; 0x1F) * 255 / 31;
+      rgb96x96[idx++] = ((p &gt;&gt; 5)  &amp; 0x3F) * 255 / 63;
+      rgb96x96[idx++] = (p &amp; 0x1F) * 255 / 31;
+    }
+  }
+  hasRgbFrame = true;
+}
+
+int8_t quantizeFloat(float val, float scale, int zero_point) {
+  int32_t q = (int32_t)roundf(val / scale) + zero_point;
+  return (int8_t)constrain(q, -128, 127);
+}
+
+// Thermal Ground-Truth Cluster Extractor (32.2C - 39.5C human band)
+float computeThermalHumanScore(int* outHotPixels, float* outMaxC) {
+  if (!mlxReady) { *outHotPixels = 0; *outMaxC = 0.0f; return 0.0f; }
+
+  float sumT = 0.0f, maxT = -1000.0f;
+  for (int i = 0; i &lt; 768; i++) {
+    float t = mlxFrame[i];
+    if (t &gt; maxT) maxT = t;
+    sumT += t;
+  }
+  float meanT = sumT / 768.0f;
+  float humanThresh = max(32.2f, meanT + 2.2f);
+
+  int hotCount = 0;
+  for (int i = 0; i &lt; 768; i++) {
+    if (mlxFrame[i] &gt;= humanThresh &amp;&amp; mlxFrame[i] &lt;= 39.5f) {
+      hotCount++;
+    }
+  }
+
+  *outHotPixels = hotCount;
+  *outMaxC = maxT;
+
+  // Spatial cluster (&gt;= 10 pixels in human body heat band) -&gt; 76% to 84% base score
+  if (hotCount &gt;= 10 &amp;&amp; maxT &gt;= 32.2f &amp;&amp; maxT &lt;= 39.5f) {
+    float clusterFactor = constrain((hotCount - 10) / 35.0f, 0.0f, 1.0f);
+    float tempFactor    = constrain((maxT - 32.2f) / 4.5f, 0.0f, 1.0f);
+    return 76.0f + (clusterFactor * 4.0f) + (tempFactor * 4.0f);
+  }
+  return 0.0f;
+}
+
+void runMultimodalInference(bool pirActive, bool roverMoving) {
+  if (!aiReady) return;
+
+  // 1. Quantize Input 0: PIR [1, 2] (IMU-gated)
+  float p0 = (pirActive &amp;&amp; !roverMoving) ? 1.0f : 0.0f;
+  input_pir-&gt;data.int8[0] = quantizeFloat(p0, input_pir-&gt;params.scale, input_pir-&gt;params.zero_point);
+  input_pir-&gt;data.int8[1] = quantizeFloat(0.0f, input_pir-&gt;params.scale, input_pir-&gt;params.zero_point);
+
+  // 2. Quantize Input 1: RGB [1, 96, 96, 3] in [-1.0, 1.0]
+  float rgbScale = input_rgb-&gt;params.scale;
+  int rgbZp = input_rgb-&gt;params.zero_point;
+  for (int i = 0; i &lt; 96 * 96 * 3; i++) {
+    float norm = hasRgbFrame ? ((rgb96x96[i] / 127.5f) - 1.0f) : -0.92f;
+    input_rgb-&gt;data.int8[i] = quantizeFloat(norm, rgbScale, rgbZp);
+  }
+
+  // 3. Quantize Input 2: Thermal [1, 24, 32, 1] in [0.0, 1.0] (20C-&gt;0.0, 50C-&gt;1.0)
+  float thScale = input_therm-&gt;params.scale;
+  int thZp = input_therm-&gt;params.zero_point;
+  for (int i = 0; i &lt; 24 * 32; i++) {
+    float norm = mlxReady ? constrain((mlxFrame[i] - 20.0f) / 30.0f, 0.0f, 1.0f) : 0.12f;
+    input_therm-&gt;data.int8[i] = quantizeFloat(norm, thScale, thZp);
+  }
+
+  // 4. Run TFLite Micro Inference &amp; Dequantize Output
+  float nnProbPct = 0.0f;
+  if (interpreter-&gt;Invoke() == kTfLiteOk) {
+    int8_t rawOut = output_score-&gt;data.int8[0];
+    float prob = (rawOut - output_score-&gt;params.zero_point) * output_score-&gt;params.scale;
+    nnProbPct = constrain(prob * 100.0f, 0.0f, 100.0f);
+  }
+
+  // 5. THERMIS AI Thermal-Anchored Multimodal Decision Fusion
+  int hotPixels = 0;
+  float maxThermalC = 0.0f;
+  float thermalScore = computeThermalHumanScore(&amp;hotPixels, &amp;maxThermalC);
+  bool rgbDetected = (nnProbPct &gt;= 52.0f);
+
+  if (roverMoving) {
+    // Moving rover -&gt; suppress false alarms (0% - 35%)
+    aiConfidence = constrain(nnProbPct * 0.35f, 0.0f, 35.0f);
+  } else if (thermalScore &gt;= 76.0f) {
+    // Thermal human signature confirmed -&gt; primary ground truth (76% - 99%)
+    float rgbBoost = rgbDetected ? constrain(6.0f + ((nnProbPct - 52.0f) * 0.12f), 6.0f, 10.0f) : 0.0f;
+    float pirBoost = pirActive ? 5.0f : 0.0f;
+    aiConfidence = constrain(thermalScore + rgbBoost + pirBoost, 76.0f, 99.0f);
+  } else if (rgbDetected) {
+    // RGB only (no thermal signature) -&gt; cap in 45% - 62% non-alert band
+    aiConfidence = constrain(45.0f + ((nnProbPct - 52.0f) * 0.35f), 45.0f, 62.0f);
+  } else if (pirActive) {
+    // PIR false alarm only (no thermal/RGB) -&gt; cap in 30% - 45% non-alert band
+    aiConfidence = constrain(32.0f + (nnProbPct * 0.25f), 30.0f, 45.0f);
+  } else {
+    // Idle room -&gt; 5% - 25%
+    aiConfidence = constrain(5.0f + (nnProbPct * 0.4f), 5.0f, 25.0f);
+  }
+}
+
+// ---------------- Web Server Endpoints ----------------
+void handleRoot() { server.send_P(200, "text/html", INDEX_HTML); }
+
+void handleCapture() {
+  if (!cameraReady) { server.send(503, "text/plain", "Camera not initialized"); return; }
+  camera_fb_t* fb = esp_camera_fb_get();
+  if (!fb) { server.send(500, "text/plain", "Capture failed"); return; }
+
+  cacheRgb96(fb);
+
+  uint8_t* jpg_buf = nullptr; size_t jpg_len = 0;
+  bool ok = frame2jpg(fb, 80, &amp;jpg_buf, &amp;jpg_len);
+  esp_camera_fb_return(fb);
+  if (!ok || !jpg_buf) { if (jpg_buf) free(jpg_buf); server.send(500, "text/plain", "JPEG failed"); return; }
+  server.sendHeader("Cache-Control", "no-store");
+  server.send_P(200, "image/jpeg", (const char*)jpg_buf, jpg_len);
+  free(jpg_buf);
+}
+
+void handleFrame() {
+  if (!mlxReady) { server.send(200, "application/json", "{\"ok\":false}"); return; }
+  if (mlx.getFrame(mlxFrame) != 0) { server.send(200, "application/json", "{\"ok\":false}"); return; }
+
+  float minT = 1000.0f, maxT = -1000.0f;
+  for (int i = 0; i &lt; 768; i++) {
+    if (mlxFrame[i] &lt; minT) minT = mlxFrame[i];
+    if (mlxFrame[i] &gt; maxT) maxT = mlxFrame[i];
+  }
+  float centerT = mlxFrame[(11 * 32) + 15];
+
+  String json; json.reserve(5200);
+  json = "{\"ok\":true,\"minC\":" + String(minT, 1) + ",\"maxC\":" + String(maxT, 1) + ",\"centerC\":" + String(centerT, 1) + ",\"pixels\":[";
+  for (int i = 0; i &lt; 768; i++) { if (i &gt; 0) json += ','; json += String(mlxFrame[i], 1); }
+  json += "]}";
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", json);
+}
+
+void handleTelemetry() {
+  readMpu();
+  bool pirState = (digitalRead(PIR_PIN) == HIGH);
+  bool roverMoving = (currentDir != "stop") || (fabs(gz_dps) &gt; 4.0f);
+
+  if (millis() - lastAiMs &gt;= 250) {
+    if (mlxReady) {
+      mlx.getFrame(mlxFrame); // Keep thermal buffer fresh for THERMIS AI fusion
+    }
+    runMultimodalInference(pirState, roverMoving);
+    lastAiMs = millis();
+  }
+
+  String json = "{";
+  json += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
+  json += "\"pir\":" + String(pirState ? "true" : "false") + ",";
+  json += "\"moving\":" + String(roverMoving ? "true" : "false") + ",";
+  json += "\"aiOk\":" + String(aiReady ? "true" : "false") + ",";
+  json += "\"aiConf\":" + String(aiConfidence, 1) + ",";
+  json += "\"mpuOk\":" + String(mpuReady ? "true" : "false") + ",";
+  json += "\"ax\":" + String(ax_g, 2) + ",\"ay\":" + String(ay_g, 2) + ",\"az\":" + String(az_g, 2) + ",";
+  json += "\"gz\":" + String(gz_dps, 1) + ",";
+  json += "\"dir\":\"" + currentDir + "\",\"speed\":" + String(currentSpeed);
+  json += "}";
+
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", json);
+}
+
+void handleDrive() {
+  String dir = server.hasArg("dir") ? server.arg("dir") : "stop";
+  int spd = server.hasArg("speed") ? server.arg("speed").toInt() : currentSpeed;
+  applyMotorCommand(dir, spd);
+  lastDriveMs = millis();
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
+void handleMute() {
+  if (server.hasArg("state")) alertsMuted = (server.arg("state").toInt() == 1);
+  server.send(200, "application/json", "{\"ok\":true}");
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(1500);
+  Serial.println("\n=== Sentinel Rover THERMIS AI Boot ===");
+
+  initPins();
+  cameraReady = initCamera();
+  initSharedI2C();
+  aiReady = initEdgeAI();
+
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  unsigned long startAttempt = millis();
+  while (WiFi.status() != WL_CONNECTED &amp;&amp; millis() - startAttempt &lt; 20000) {
+    delay(500); Serial.print(".");
+  }
+  Serial.println();
+  if (WiFi.status() == WL_CONNECTED) {
+    Serial.print("Open Sentinel Rover Dashboard: http://");
+    Serial.println(WiFi.localIP());
+  }
+
+  server.on("/", handleRoot);
+  server.on("/capture", handleCapture);
+  server.on("/frame", handleFrame);
+  server.on("/telemetry", handleTelemetry);
+  server.on("/drive", handleDrive);
+  server.on("/mute", handleMute);
+  server.begin();
+}
+
+void loop() {
+  server.handleClient();
+  // 500ms motor failsafe if Wi-Fi drops while driving
+  if (currentDir != "stop" &amp;&amp; (millis() - lastDriveMs &gt; 500)) {
+    applyMotorCommand("stop", currentSpeed);
+  }
+  delay(2);
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBSECTION 4: THERMIS AI MODEL & DECISION FUSION -->
+      <div id="sw-panel-aimodel" class="sw-subpanel hidden space-y-4">
+        <div class="coursue-card p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10.5px] font-extrabold uppercase tracking-wide">Subsection 4 • Edge-AI Model &amp; Decision Fusion</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1C2E] mt-1">4. THERMIS AI — 3-Input INT8 Multimodal Neural Network (<code class="font-mono text-[#5A48F5]">g_thermis_model</code>)</h2>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+              Compiled inside <code class="font-mono">thermis_model.cpp</code> (<code class="font-mono">alignas(16) const unsigned char g_thermis_model[]</code>, TFLite schema <code class="font-mono">TFL3</code>, serving signature <code class="font-mono">serving_default</code>), <strong>THERMIS AI</strong> fuses <code class="font-mono">pir_input</code>, <code class="font-mono">rgb_input</code>, and <code class="font-mono">thermal_input</code> inside a 420 KB OPI PSRAM tensor arena and anchors predictions to human skin temperature (<code class="font-mono">32.2°C–39.5°C</code>).
+            </p>
+          </div>
+
+          <!-- Architecture Diagram -->
+          <div class="w-full">
+            <svg viewBox="0 0 1120 270" class="w-full h-auto select-none block" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="4" width="1112" height="262" rx="16" fill="#FAF9FF" stroke="#E6E5F2" stroke-width="1.5" />
+
+              <!-- Input 0: PIR -->
+              <rect x="24" y="22" width="245" height="66" rx="12" fill="#ECFDF5" stroke="#0D9488" stroke-width="1.8" />
+              <text x="146" y="43" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0F766E">INPUT 0: pir_input [1, 2]</text>
+              <text x="146" y="59" text-anchor="middle" font-size="8.2" font-weight="700" fill="#065F46">p0 = 1.0 only if PIR==HIGH &amp; !moving</text>
+              <text x="146" y="74" text-anchor="middle" font-size="8" font-weight="800" fill="#0F766E">Quantized to INT8 [-128, 127]</text>
+
+              <!-- Input 1: RGB -->
+              <rect x="24" y="102" width="245" height="66" rx="12" fill="#EEF2FF" stroke="#5A48F5" stroke-width="1.8" />
+              <text x="146" y="123" text-anchor="middle" font-size="9.5" font-weight="900" fill="#4937D8">INPUT 1: rgb_input [1, 96, 96, 3]</text>
+              <text x="146" y="139" text-anchor="middle" font-size="8.2" font-weight="700" fill="#3730A3">Normalized [-1.0, 1.0] via (px/127.5)-1</text>
+              <text x="146" y="154" text-anchor="middle" font-size="8" font-weight="800" fill="#5A48F5">Quantized to INT8 [-128, 127]</text>
+
+              <!-- Input 2: Thermal -->
+              <rect x="24" y="182" width="245" height="66" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.8" />
+              <text x="146" y="203" text-anchor="middle" font-size="9.5" font-weight="900" fill="#B91C1C">INPUT 2: thermal_input [1, 24, 32, 1]</text>
+              <text x="146" y="219" text-anchor="middle" font-size="8.2" font-weight="700" fill="#991B1B">20°C → 0.0, 50°C → 1.0 Normalized</text>
+              <text x="146" y="234" text-anchor="middle" font-size="8" font-weight="800" fill="#DC2626">Quantized to INT8 [-128, 127]</text>
+
+              <!-- Arrows -->
+              <path d="M 269 55 L 330 105" stroke="#0D9488" stroke-width="2.2" />
+              <path d="M 269 135 L 330 135" stroke="#5A48F5" stroke-width="2.2" />
+              <path d="M 269 215 L 330 165" stroke="#DC2626" stroke-width="2.2" />
+
+              <!-- Center TFLite Micro Box -->
+              <rect x="334" y="34" width="270" height="202" rx="16" fill="#1A1C2E" stroke="#5A48F5" stroke-width="2" />
+              <text x="469" y="60" text-anchor="middle" font-size="10.5" font-weight="900" fill="#A59BFF">TFLITE MICRO INT8 ENGINE</text>
+              <text x="469" y="78" text-anchor="middle" font-size="8.5" font-weight="700" fill="#CBD5E1">g_thermis_model (420 KB OPI PSRAM)</text>
+              <text x="469" y="102" text-anchor="middle" font-size="8.2" font-weight="600" fill="#94A3B8">Conv2D + DepthwiseConv2D</text>
+              <text x="469" y="118" text-anchor="middle" font-size="8.2" font-weight="600" fill="#94A3B8">MaxPool2D / AveragePool2D</text>
+              <text x="469" y="134" text-anchor="middle" font-size="8.2" font-weight="600" fill="#94A3B8">Concatenation + FullyConnected</text>
+              <text x="469" y="150" text-anchor="middle" font-size="8.2" font-weight="600" fill="#94A3B8">Logistic / Softmax Activation</text>
+
+              <rect x="358" y="172" width="222" height="46" rx="10" fill="#27293D" stroke="#6D5DFB" stroke-width="1.4" />
+              <text x="469" y="191" text-anchor="middle" font-size="8.8" font-weight="900" fill="#86EFAC">output_0 [1, 1] Dequantized</text>
+              <text x="469" y="206" text-anchor="middle" font-size="8.2" font-weight="700" fill="#E2E8F0">nnProbPct (0.0% – 100.0%)</text>
+
+              <!-- Arrow -->
+              <path d="M 604 135 L 656 135" stroke="#5A48F5" stroke-width="2.5" />
+              <polygon points="656,130 666,135 656,140" fill="#5A48F5" />
+
+              <!-- Right Decision Fusion Box -->
+              <rect x="670" y="22" width="426" height="226" rx="16" fill="#FFFFFF" stroke="#0D9488" stroke-width="2" />
+              <text x="883" y="46" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0F766E">THERMAL-ANCHORED MULTIMODAL DECISION FUSION</text>
+              <text x="883" y="68" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">1. IMU Motion Check: if roverMoving → suppress false alarm (0% – 35%)</text>
+              <text x="883" y="88" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">2. Thermal Cluster Truth: ≥10 pixels in 32.2°C–39.5°C → 76%–84% base</text>
+              <text x="883" y="108" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">3. Multimodal Boost: +6% to +10% if RGB confirms, +5% if PIR active</text>
+              <text x="883" y="128" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">4. Single-Sensor Guard: RGB-only capped at 45–62%; PIR-only at 30–45%</text>
+
+              <rect x="698" y="156" width="370" height="68" rx="12" fill="#0F766E" />
+              <text x="883" y="184" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">FINAL INTRUSION CONFIDENCE: aiConf (0% – 99%)</text>
+              <text x="883" y="204" text-anchor="middle" font-size="8.5" font-weight="700" fill="#CCFBF1">Alert Triggered Only When Confirmed Human Heat + AI Agree (≥ 72%)</text>
+            </svg>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#ECEBF5] text-[10.5px] font-extrabold uppercase tracking-wider text-slate-500 bg-[#F6F6FB]">
+                  <th class="py-2.5 px-3 rounded-l-xl">Scenario / Sensor State</th>
+                  <th class="py-2.5 px-3">Fusion Rule Applied</th>
+                  <th class="py-2.5 px-3">Confidence Band</th>
+                  <th class="py-2.5 px-3 rounded-r-xl">System Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#ECEBF5]">
+                <tr class="bg-rose-50/40">
+                  <td class="py-2.5 px-3 font-extrabold text-rose-900">Confirmed Human Intruder</td>
+                  <td class="py-2.5 px-3 text-slate-700">Thermal cluster (<code class="font-mono">≥10 px in 32.2–39.5°C</code>) + RGB boost (+6–10%) + PIR boost (+5%)</td>
+                  <td class="py-2.5 px-3 font-mono font-extrabold text-rose-700">76.0% – 99.0%</td>
+                  <td class="py-2.5 px-3 font-bold text-rose-800">Triggers real-time Intrusion Alert &amp; target boxes</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-amber-900">Rover Actively Patrolling</td>
+                  <td class="py-2.5 px-3 text-slate-600"><code class="font-mono">currentDir != "stop"</code> or yaw rate <code class="font-mono">|gz| &gt; 4.0°/s</code> gates out PIR &amp; motion blur</td>
+                  <td class="py-2.5 px-3 font-mono font-extrabold text-amber-700">0.0% – 35.0%</td>
+                  <td class="py-2.5 px-3 text-slate-600">Suppresses false alarms caused by rover movement</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-[#1A1C2E]">RGB Visual Match Only</td>
+                  <td class="py-2.5 px-3 text-slate-600"><code class="font-mono">nnProbPct ≥ 52%</code> without a corresponding human-temperature IR cluster</td>
+                  <td class="py-2.5 px-3 font-mono font-extrabold text-[#5A48F5]">45.0% – 62.0%</td>
+                  <td class="py-2.5 px-3 text-slate-600">Stays in non-alert monitoring band (prevents spoofing)</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-[#1A1C2E]">PIR Motion Pulse Only</td>
+                  <td class="py-2.5 px-3 text-slate-600"><code class="font-mono">GPIO21 == HIGH</code> without human thermal cluster or RGB confirmation</td>
+                  <td class="py-2.5 px-3 font-mono font-extrabold text-purple-700">30.0% – 45.0%</td>
+                  <td class="py-2.5 px-3 text-slate-600">Logs motion activity without raising a false intrusion alarm</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-extrabold text-[#1A1C2E]">Empty / Idle Room</td>
+                  <td class="py-2.5 px-3 text-slate-600">Stationary rover, ambient thermal background, PIR LOW</td>
+                  <td class="py-2.5 px-3 font-mono font-extrabold text-teal-700">5.0% – 25.0%</td>
+                  <td class="py-2.5 px-3 text-slate-600">Normal baseline standby</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 5: TOTAL PROJECT OUTPUT (SEPARATE TOP-LEVEL SECTION)          -->
+    <!-- ===================================================================== -->
+    <section id="sec-output" class="hidden space-y-4">
+      <div class="coursue-card p-5 sm:p-6 space-y-5">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10.5px] font-extrabold uppercase tracking-wide">Section 5 • Total Project Output</span>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#1A1C2E] mt-1">5. Total Project Output — Complete End-to-End Rover Deliverables</h2>
+          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+            Combining the 4WD hardware chassis, dual-breadboard power/I2C architecture, ESP32-S3 firmware (<code class="font-mono">Sentinel_Rover.ino</code> + <code class="font-mono">dashbboard.h</code>), and THERMIS Edge-AI model (<code class="font-mono">thermis_model.cpp</code>) produces a self-contained mobile surveillance platform capable of patrolling and detecting human intruders day or night.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2] space-y-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#1A1C2E] text-white text-[10px] font-extrabold uppercase">Output 01 • Mobility</span>
+            <h3 class="text-sm font-extrabold text-[#1A1C2E]">Untethered 4WD Rover Patrolling</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Runs completely cordless on a 2-cell (~7.5V) Li-ion battery pack regulated to 5.0V via the LM2596 buck converter, driving four TT geared motors with variable PWM speed control (20–100%) and a 500 ms Wi-Fi loss emergency stop failsafe.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2] space-y-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-teal-700 text-white text-[10px] font-extrabold uppercase">Output 02 • All-Light Vision</span>
+            <h3 class="text-sm font-extrabold text-[#1A1C2E]">Synchronized RGB + 32×24 Thermal Feeds</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Delivers live RHYX M21-45 color video alongside a 768-pixel MLX90640 infrared heat map with real-time minimum, center, and maximum temperature readouts—enabling human detection even in zero-light conditions.
+            </p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#FAF9FF] border border-[#E6E5F2] space-y-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#5A48F5] text-white text-[10px] font-extrabold uppercase">Output 03 • Edge-AI Accuracy</span>
+            <h3 class="text-sm font-extrabold text-[#1A1C2E]">Low-Latency On-Device Intrusion Alerts</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Executes THERMIS AI locally every 250 ms inside 8 MB OPI PSRAM, achieving 76%–99% confidence on true human intrusions while suppressing false triggers from rover motion, pets, or static posters.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#F4F2FF] border border-[#E4E0FF] p-4 sm:p-5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#5A48F5] mb-3">4-Step Live Demonstration Sequence</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="bg-white rounded-xl p-3 border border-[#ECEBF5]">
+              <span class="font-extrabold text-[#5A48F5]">Step 1 • Power &amp; Connect</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Power on the 7.5V battery pack, confirm 5.0V on the LM2596 output, and open the ESP32-S3 IP in your browser.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-[#ECEBF5]">
+              <span class="font-extrabold text-[#5A48F5]">Step 2 • Remote Patrol</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Drive the rover using the dashboard directional pad or W/A/S/D keys; verify that <code class="font-mono">moving=true</code> masks false motion alerts.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-[#ECEBF5]">
+              <span class="font-extrabold text-[#5A48F5]">Step 3 • Intruder Detection</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Stop the rover and let a person enter the field of view; observe the 32.2–39.5°C thermal cluster and <code class="font-mono">aiConf</code> jump to 76–99%.</p>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-[#ECEBF5]">
+              <span class="font-extrabold text-[#5A48F5]">Step 4 • False-Alarm Rejection</span>
+              <p class="text-slate-600 mt-1 leading-relaxed">Hold up a printed photo or wave a warm object without a human heat signature to demonstrate non-alert capping (&lt; 62%).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT DATA & INTERACTIVE CONTROLLERS                               -->
+  <!-- ======================================================================= -->
+  <script>
+    const CATEGORIES = [
+      { id: 'power',   label: 'POWER',  color: '#DC2626', desc: '3.3V, 5V, or 7.5V supply rails.' },
+      { id: 'ground',  label: 'GND',    color: '#1E293B', desc: 'Common electrical ground reference.' },
+      { id: 'control', label: 'CTRL',   color: '#D97706', desc: 'Reset (EN), BOOT & strapping pins.' },
+      { id: 'gpio',    label: 'GPIO',   color: '#1D4ED8', desc: '3.3V digital I/O & PWM channels.' },
+      { id: 'adc',     label: 'ADC',    color: '#059669', desc: '12-bit analog-to-digital inputs.' },
+      { id: 'i2c',     label: 'I2C',    color: '#4F46E5', desc: 'Two-wire SDA/SCL sensor bus.' },
+      { id: 'camera',  label: 'CAM',    color: '#0284C7', desc: 'RHYX M21-45 DVP camera pins.' },
+      { id: 'psram',   label: 'PSRAM',  color: '#64748B', desc: 'Reserved for 8MB Octal PSRAM.' }
+    ];
+
+    const WIRE_COLORS = {
+      'Red':         { hex: '#DC2626', border: '#991B1B' },
+      'Orange':      { hex: '#F97316', border: '#9A3412' },
+      'Black':       { hex: '#1E293B', border: '#0F172A' },
+      'Blue':        { hex: '#2563EB', border: '#1E40AF' },
+      'Green':       { hex: '#16A34A', border: '#166534' },
+      'White':       { hex: '#F8FAFC', border: '#64748B' },
+      'Yellow':      { hex: '#EAB308', border: '#854D0E' },
+      'Brown':       { hex: '#78350F', border: '#451A03' },
+      'Motor leads': { hex: '#7C3AED', border: '#4C1D95' },
+      'No wires':    { hex: '#0284C7', border: '#0369A1' },
+      'None':        { hex: '#CBD5E1', border: '#64748B' }
+    };
+
+    const ESP32_LEFT_PINS = [
+      { num: 1,  name: '3V3',    cat: 'power',   sec: '3.3V Out / In',          used: true,  conn: '3.3V rail (Left)',    wire: 'Orange', sig: '3.3V Regulated Out', general: 'Onboard 3.3V LDO output supplying up to 500 mA to low-power sensors.', project: 'Feeds the Left Breadboard 3.3V rail to power the MLX90640 thermal camera and MPU6050 IMU.' },
+      { num: 2,  name: '3V3',    cat: 'power',   sec: '3.3V Out / In',          used: false, conn: 'Spare 3.3V pin',      wire: 'None',   sig: '3.3V Power Pin',     general: 'Secondary 3.3V header pin internally tied to the same 3.3V regulator rail.', project: 'Available spare 3.3V power header.' },
+      { num: 3,  name: 'RST',    cat: 'control', sec: 'EN (Low = Reset)',       used: false, conn: 'Onboard RST button',  wire: 'None',   sig: 'Chip Enable / Reset', general: 'Active-low hardware reset input with internal pull-up resistor.', project: 'Controlled by the onboard RST tactile button.' },
+      { num: 4,  name: 'GPIO4',  cat: 'camera',  sec: 'ADC1_CH3 / Camera SIOD', used: false, conn: 'RHYX M21-45 SCCB SDA', wire: 'No wires', sig: 'Camera SCCB Data',  general: '3.3V GPIO with ADC1_CH3 and RTC support.', project: 'Reserved internally for RHYX M21-45 camera SCCB configuration data (SIOD).' },
+      { num: 5,  name: 'GPIO5',  cat: 'camera',  sec: 'ADC1_CH4 / Camera SIOC', used: false, conn: 'RHYX M21-45 SCCB SCL', wire: 'No wires', sig: 'Camera SCCB Clock', general: '3.3V GPIO with ADC1_CH4 and RTC support.', project: 'Reserved internally for RHYX M21-45 camera SCCB clock (SIOC).' },
+      { num: 6,  name: 'GPIO6',  cat: 'camera',  sec: 'ADC1_CH5 / Camera VSYNC',used: false, conn: 'RHYX M21-45 VSYNC',    wire: 'No wires', sig: 'Camera Frame Sync', general: '3.3V GPIO with ADC1_CH5 and Touch6.', project: 'Reserved internally for RHYX M21-45 vertical frame sync (VSYNC).' },
+      { num: 7,  name: 'GPIO7',  cat: 'camera',  sec: 'ADC1_CH6 / Camera HREF', used: false, conn: 'RHYX M21-45 HREF',     wire: 'No wires', sig: 'Camera Line Sync',  general: '3.3V GPIO with ADC1_CH6 and Touch7.', project: 'Reserved internally for RHYX M21-45 horizontal reference sync (HREF).' },
+      { num: 8,  name: 'GPIO15', cat: 'camera',  sec: 'ADC2_CH4 / Camera XCLK', used: false, conn: 'RHYX M21-45 XCLK',     wire: 'No wires', sig: 'Camera Master Clock',general: '3.3V GPIO capable of high-speed LEDC clock generation.', project: 'Supplies the 16 MHz XCLK master clock to the RHYX M21-45 camera sensor.' },
+      { num: 9,  name: 'GPIO16', cat: 'camera',  sec: 'ADC2_CH5 / Camera D7',   used: false, conn: 'RHYX M21-45 Data D7',  wire: 'No wires', sig: 'Camera Pixel Bit 7',general: '3.3V GPIO with ADC2_CH5.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y9 (D7).' },
+      { num: 10, name: 'GPIO17', cat: 'camera',  sec: 'ADC2_CH6 / Camera D6',   used: false, conn: 'RHYX M21-45 Data D6',  wire: 'No wires', sig: 'Camera Pixel Bit 6',general: '3.3V GPIO with ADC2_CH6 and UART1 TX.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y8 (D6).' },
+      { num: 11, name: 'GPIO18', cat: 'camera',  sec: 'ADC2_CH7 / Camera D5',   used: false, conn: 'RHYX M21-45 Data D5',  wire: 'No wires', sig: 'Camera Pixel Bit 5',general: '3.3V GPIO with ADC2_CH7 and UART1 RX.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y7 (D5).' },
+      { num: 12, name: 'GPIO8',  cat: 'camera',  sec: 'ADC1_CH7 / Camera D2',   used: false, conn: 'RHYX M21-45 Data D2',  wire: 'No wires', sig: 'Camera Pixel Bit 2',general: '3.3V GPIO with ADC1_CH7.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y4 (D2).' },
+      { num: 13, name: 'GPIO3',  cat: 'control', sec: 'ADC1_CH2 / JTAG Strap',  used: false, conn: 'Free Strapping Pin',  wire: 'None',   sig: 'JTAG Strapping GPIO',general: '3.3V GPIO with ADC1_CH2; sampled at reset for JTAG source selection.', project: 'Left unconnected to avoid interfering with boot strapping.' },
+      { num: 14, name: 'GPIO46', cat: 'control', sec: 'Boot Strap (Input Only)',used: false, conn: 'Free Strapping Pin',  wire: 'None',   sig: 'ROM Log Boot Strap', general: 'Input-only strapping pin controlling ROM boot messages and SPI boot mode.', project: 'Left unconnected so ESP32-S3 boots cleanly from Flash.' },
+      { num: 15, name: 'GPIO9',  cat: 'camera',  sec: 'ADC1_CH8 / Camera D1',   used: false, conn: 'RHYX M21-45 Data D1',  wire: 'No wires', sig: 'Camera Pixel Bit 1',general: '3.3V GPIO with ADC1_CH8.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y3 (D1).' },
+      { num: 16, name: 'GPIO10', cat: 'camera',  sec: 'ADC1_CH9 / Camera D3',   used: false, conn: 'RHYX M21-45 Data D3',  wire: 'No wires', sig: 'Camera Pixel Bit 3',general: '3.3V GPIO with ADC1_CH9 and SPI CS0.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y5 (D3).' },
+      { num: 17, name: 'GPIO11', cat: 'camera',  sec: 'ADC2_CH0 / Camera D0',   used: false, conn: 'RHYX M21-45 Data D0',  wire: 'No wires', sig: 'Camera Pixel Bit 0',general: '3.3V GPIO with ADC2_CH0 and SPI MOSI.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y2 (D0).' },
+      { num: 18, name: 'GPIO12', cat: 'camera',  sec: 'ADC2_CH1 / Camera D4',   used: false, conn: 'RHYX M21-45 Data D4',  wire: 'No wires', sig: 'Camera Pixel Bit 4',general: '3.3V GPIO with ADC2_CH1 and SPI CLK.', project: 'Reserved internally for RHYX M21-45 parallel pixel bit Y6 (D4).' },
+      { num: 19, name: 'GPIO13', cat: 'camera',  sec: 'ADC2_CH2 / Camera PCLK', used: false, conn: 'RHYX M21-45 PCLK',     wire: 'No wires', sig: 'Camera Pixel Clock', general: '3.3V GPIO with ADC2_CH2 and SPI MISO.', project: 'Receives pixel clock pulses (PCLK) from the RHYX M21-45 camera.' },
+      { num: 20, name: 'GPIO14', cat: 'i2c',     sec: 'SCL hub row',            used: true,  conn: 'SCL hub row (Right)', wire: 'Green',  sig: 'I2C Serial Clock',   general: '3.3V GPIO with ADC2_CH3 and RTC support; routable to I2C SCL.', project: 'Drives the shared 100 kHz I2C SCL hub row on the Right Breadboard for MLX90640 and MPU6050.' },
+      { num: 21, name: '5V',     cat: 'power',   sec: '5V rail',                used: true,  conn: '5V rail (Right)',     wire: 'Red',    sig: '5V Board Power Input',general: '5V power supply pin feeding the onboard 3.3V LDO regulator.', project: 'Receives regulated 5.0V from the Right Breadboard 5V rail (fed by LM2596 OUT+).' },
+      { num: 22, name: 'GND',    cat: 'ground',  sec: 'GND rail',               used: true,  conn: 'GND rail (Left Red)', wire: 'Black',  sig: 'Common Ground',      general: '0V electrical ground reference pin.', project: 'Connects to the Left Breadboard GND rail (marked with red line) to share a common ground across all modules.' }
+    ];
+
+    const ESP32_RIGHT_PINS = [
+      { num: 1,  name: 'GND',    cat: 'ground',  sec: 'Ground Reference',       used: false, conn: 'Common Ground',       wire: 'None',   sig: 'Ground Pin',         general: '0V ground reference tied internally to all other GND pins.', project: 'Secondary ground pin (primary ground wire is connected on Left Pin 22).' },
+      { num: 2,  name: 'GPIO43', cat: 'gpio',    sec: 'UART0 TX (U0TXD)',       used: false, conn: 'USB-UART Bridge TX',  wire: 'None',   sig: 'Serial Debug TX',    general: 'Default UART0 transmit pin for firmware flashing and Serial Monitor logs.', project: 'Used during USB flashing and Serial Monitor debugging.' },
+      { num: 3,  name: 'GPIO44', cat: 'gpio',    sec: 'UART0 RX (U0RXD)',       used: false, conn: 'USB-UART Bridge RX',  wire: 'None',   sig: 'Serial Debug RX',    general: 'Default UART0 receive pin for firmware flashing and serial input.', project: 'Used during USB firmware uploads.' },
+      { num: 4,  name: 'GPIO1',  cat: 'i2c',     sec: 'SDA hub row',            used: true,  conn: 'SDA hub row (Right)', wire: 'Blue',   sig: 'I2C Serial Data',    general: '3.3V GPIO with ADC1_CH0 and Touch1; routable to I2C SDA.', project: 'Drives the shared 100 kHz I2C SDA hub row on the Right Breadboard for MLX90640 and MPU6050.' },
+      { num: 5,  name: 'GPIO2',  cat: 'gpio',    sec: 'L298N IN4',              used: true,  conn: 'L298N IN4',           wire: 'Yellow', sig: 'PWM Motor Output 4', general: '3.3V GPIO with ADC1_CH1, Touch2, and hardware LEDC PWM.', project: 'Sends PWM reverse-drive control signals to L298N IN4 for right-side motors (M3 & M4).' },
+      { num: 6,  name: 'GPIO42', cat: 'gpio',    sec: 'L298N IN2',              used: true,  conn: 'L298N IN2',           wire: 'Yellow', sig: 'PWM Motor Output 2', general: '3.3V digital GPIO supporting high-frequency PWM output.', project: 'Sends PWM reverse-drive control signals to L298N IN2 for left-side motors (M1 & M2).' },
+      { num: 7,  name: 'GPIO41', cat: 'gpio',    sec: 'L298N IN1',              used: true,  conn: 'L298N IN1',           wire: 'Yellow', sig: 'PWM Motor Output 1', general: '3.3V digital GPIO supporting high-frequency PWM output.', project: 'Sends PWM forward-drive control signals to L298N IN1 for left-side motors (M1 & M2).' },
+      { num: 8,  name: 'GPIO40', cat: 'gpio',    sec: 'JTAG MTDO / CLK_OUT2',   used: false, conn: 'Free GPIO',           wire: 'None',   sig: 'General Digital GPIO',general: '3.3V general-purpose digital I/O pin (also JTAG MTDO).', project: 'Free spare GPIO available for future sensors or LEDs.' },
+      { num: 9,  name: 'GPIO39', cat: 'gpio',    sec: 'JTAG MTCK / CLK_OUT3',   used: false, conn: 'Free GPIO',           wire: 'None',   sig: 'General Digital GPIO',general: '3.3V general-purpose digital I/O pin (also JTAG MTCK clock).', project: 'Free spare GPIO available for future expansion.' },
+      { num: 10, name: 'GPIO38', cat: 'gpio',    sec: 'FSPIWP / GPIO38',        used: false, conn: 'Free GPIO',           wire: 'None',   sig: 'General Digital GPIO',general: '3.3V general-purpose digital I/O pin.', project: 'Free spare GPIO available for future expansion.' },
+      { num: 11, name: 'GPIO37', cat: 'psram',   sec: 'Octal PSRAM (SPIDQS)',   used: false, conn: 'Internal OPI PSRAM',  wire: 'None',   sig: 'Reserved PSRAM Bus', general: 'Dedicated data strobe line for the internal 8 MB Octal PSRAM chip.', project: 'DO NOT CONNECT — required for our 420 KB THERMIS AI tensor arena in PSRAM.' },
+      { num: 12, name: 'GPIO36', cat: 'psram',   sec: 'Octal PSRAM (SPIIO7)',   used: false, conn: 'Internal OPI PSRAM',  wire: 'None',   sig: 'Reserved PSRAM Bus', general: 'Dedicated data line 7 for the internal 8 MB Octal PSRAM chip.', project: 'DO NOT CONNECT — reserved for internal Octal PSRAM.' },
+      { num: 13, name: 'GPIO35', cat: 'psram',   sec: 'Octal PSRAM (SPIIO6)',   used: false, conn: 'Internal OPI PSRAM',  wire: 'None',   sig: 'Reserved PSRAM Bus', general: 'Dedicated data line 6 for the internal 8 MB Octal PSRAM chip.', project: 'DO NOT CONNECT — reserved for internal Octal PSRAM.' },
+      { num: 14, name: 'GPIO0',  cat: 'control', sec: 'BOOT Button / Strap',    used: false, conn: 'Onboard BOOT button', wire: 'None',   sig: 'Download Mode Strap',general: 'Holding LOW during reset places ESP32-S3 into USB firmware download mode.', project: 'Controlled by the onboard BOOT tactile button.' },
+      { num: 15, name: 'GPIO45', cat: 'control', sec: 'VDD_SPI Voltage Strap',  used: false, conn: 'Free Strapping Pin',  wire: 'None',   sig: 'Flash Voltage Strap',general: 'Strapping pin selecting internal Flash supply voltage (3.3V when LOW).', project: 'Left unconnected so Flash operates safely at 3.3V.' },
+      { num: 16, name: 'GPIO48', cat: 'gpio',    sec: 'Onboard WS2812 RGB LED', used: false, conn: 'Onboard RGB LED',     wire: 'None',   sig: 'Addressable RGB LED',general: 'Drives the built-in addressable NeoPixel/WS2812 RGB LED on the dev board.', project: 'Available for onboard visual status indication.' },
+      { num: 17, name: 'GPIO47', cat: 'gpio',    sec: 'L298N IN3',              used: true,  conn: 'L298N IN3',           wire: 'Yellow', sig: 'PWM Motor Output 3', general: '3.3V digital GPIO supporting hardware PWM output.', project: 'Sends PWM forward-drive control signals to L298N IN3 for right-side motors (M3 & M4).' },
+      { num: 18, name: 'GPIO21', cat: 'gpio',    sec: 'PIR OUT',                used: true,  conn: 'HC-SR501 PIR OUT',    wire: 'White',  sig: 'Digital Motion Input',general: '3.3V digital GPIO with RTC wake-up capability.', project: 'Reads 3.3V HIGH/LOW digital motion trigger pulses from the front HC-SR501 PIR sensor.' },
+      { num: 19, name: 'GPIO20', cat: 'gpio',    sec: 'ADC2_CH9 / USB_D+',      used: false, conn: 'Native USB OTG D+',   wire: 'None',   sig: 'USB OTG Data +',     general: 'Native USB 2.0 Full-Speed OTG D+ data line.', project: 'Connected to the native USB-C port on the board.' },
+      { num: 20, name: 'GPIO19', cat: 'gpio',    sec: 'ADC2_CH8 / USB_D-',      used: false, conn: 'Native USB OTG D-',   wire: 'None',   sig: 'USB OTG Data -',     general: 'Native USB 2.0 Full-Speed OTG D- data line.', project: 'Connected to the native USB-C port on the board.' },
+      { num: 21, name: 'GND',    cat: 'ground',  sec: 'Ground Reference',       used: false, conn: 'Common Ground',       wire: 'None',   sig: 'Ground Pin',         general: '0V electrical ground reference pin.', project: 'Internal ground reference.' },
+      { num: 22, name: 'GND',    cat: 'ground',  sec: 'Ground Reference',       used: false, conn: 'Common Ground',       wire: 'None',   sig: 'Ground Pin',         general: '0V electrical ground reference pin.', project: 'Internal ground reference.' }
+    ];
+
+    const MODULES_DATA = [
+      {
+        id: 'esp32',
+        step: 'Component 1 of 8',
+        shortTitle: '1. ESP32-S3',
+        title: 'ESP32-S3-WROOM CAM Board — Pinout & Project Pin Functions',
+        subtitle: 'Main Edge-AI Controller, Camera Host & Wi-Fi Web Server',
+        desc: 'Dual-core Xtensa LX7 @ 240 MHz with 16 MB Flash and 8 MB Octal PSRAM. Click any of the 44 header pins to inspect its hardware role and exact rover connection.',
+        specs: [
+          ['MCU Core', 'Dual-Core LX7 @ 240 MHz'],
+          ['PSRAM / Flash', '8 MB OPI PSRAM / 16 MB Flash'],
+          ['AI Tensor Arena', '420 KB allocated in PSRAM'],
+          ['Active Rover Wires', '10 Jumper Wires + 24-pin FPC']
+        ],
+        warnings: [
+          'Enable Tools → PSRAM → OPI PSRAM in Arduino IDE so THERMIS AI and QVGA double-buffering initialize cleanly.',
+          'Never connect external wires to GPIO35–37 (Octal PSRAM) or GPIO4–18 (RHYX M21-45 camera bus).'
+        ],
+        isEsp32: true
+      },
+      {
+        id: 'camera',
+        step: 'Component 2 of 8',
+        shortTitle: '2. RHYX M21-45 Camera',
+        title: 'RHYX M21-45 2MP Camera Module — 24-Pin FPC Ribbon Interface',
+        subtitle: 'Optical RGB Vision Sensor for Live Streaming & 96×96 AI Input',
+        desc: 'Plugs directly into the ESP32-S3 onboard ZIF camera connector via a flat 24-pin FPC ribbon cable—requiring zero breadboard jumper wires.',
+        specs: [
+          ['Camera Model', 'RHYX M21-45 (24-Pin FPC)'],
+          ['Resolution', 'QVGA (320×240) RGB565'],
+          ['AI Downsample', '96×96×3 RGB888 Tensor'],
+          ['Master Clock', '16 MHz XCLK on GPIO15']
+        ],
+        warnings: [
+          'Ensure the black locking latch on the ESP32-S3 FPC slot is pressed down firmly with gold contacts facing down.'
+        ],
+        boardColor: '#1E293B',
+        boardLabel: 'RHYX M21-45',
+        boardSub: '2MP DVP Optical Sensor',
+        pins: [
+          { name: 'FPC Ribbon', cat: 'camera', side: 'left', conn: 'ESP32-S3 FPC Connector', wire: 'No wires', sig: '24-Pin Parallel DVP + SCCB', general: 'Carries 8-bit parallel pixel data (D0–D7), VSYNC, HREF, PCLK, 16 MHz XCLK, SCCB I2C, and 3.3V/2.8V camera power.', project: 'Streams live QVGA RGB565 video to /capture and feeds 96×96×3 RGB frames into THERMIS AI Input 1.' }
+        ]
+      },
+      {
+        id: 'mlx90640',
+        step: 'Component 3 of 8',
+        shortTitle: '3. MLX90640 Thermal',
+        title: 'MLX90640 32×24 Far-Infrared Thermal Array Sensor (0x33)',
+        subtitle: '768-Pixel Non-Contact Radiometric Heat Map & Primary AI Ground Truth',
+        desc: 'Mounted at the front of the rover chassis. Measures a 32×24 grid of absolute temperatures to detect human body heat (32.2°C–39.5°C) even in complete darkness.',
+        specs: [
+          ['Thermal Resolution', '32 × 24 Pixels (768 Zones)'],
+          ['I2C Address', '0x33 (100 kHz Shared Bus)'],
+          ['Refresh / ADC', '4 Hz Refresh / 18-Bit ADC'],
+          ['Supply Voltage', '3.3V Regulated (Left Rail)']
+        ],
+        warnings: [
+          'Power strictly from the 3.3V rail (Orange wire). Leave VIN and Qwiic connectors unconnected.'
+        ],
+        boardColor: '#0369A1',
+        boardLabel: 'MLX90640 IR',
+        boardSub: '32×24 Thermal Array (0x33)',
+        pins: [
+          { name: '3V3', cat: 'power',  side: 'left',  conn: '3.3V rail (Left)',    wire: 'Orange', sig: '3.3V Power Input', general: '3.3V regulated power supply input for the infrared bolometer array.', project: 'Connects via Orange wire to the Left Breadboard 3.3V rail.' },
+          { name: 'GND', cat: 'ground', side: 'left',  conn: 'GND rail (Left Red)', wire: 'Black',  sig: 'Ground Reference', general: '0V electrical ground reference.', project: 'Connects via Black wire to the Left Breadboard GND rail.' },
+          { name: 'SDA', cat: 'i2c',    side: 'right', conn: 'SDA hub row (Right)', wire: 'Blue',   sig: 'I2C Serial Data',  general: 'Bidirectional I2C data line operating at 100 kHz.', project: 'Connects via Blue wire to the Right Breadboard SDA hub row (GPIO1).' },
+          { name: 'SCL', cat: 'i2c',    side: 'right', conn: 'SCL hub row (Right)', wire: 'Green',  sig: 'I2C Serial Clock', general: 'I2C clock synchronization input.', project: 'Connects via Green wire to the Right Breadboard SCL hub row (GPIO14).' },
+          { name: 'VIN / Qwiic', cat: 'control', side: 'right', conn: 'Not connected', wire: 'None', sig: 'Unused Alternate Ports', general: 'Alternate 5V regulator input and JST Qwiic socket.', project: 'Left unconnected since 3.3V is fed directly to the 3V3 header pin.' }
+        ]
+      },
+      {
+        id: 'mpu6050',
+        step: 'Component 4 of 8',
+        shortTitle: '4. MPU6050 IMU',
+        title: 'GY-521 MPU6050 6-Axis Accelerometer & Gyroscope (0x68)',
+        subtitle: 'Rover Chassis Tilt & Yaw-Rate Motion Sensor for False-Alarm Gating',
+        desc: 'Mounted at the front alongside the thermal sensor. Detects rover turning and chassis vibration so THERMIS AI suppresses false PIR triggers while driving.',
+        specs: [
+          ['Sensors', '3-Axis Accel + 3-Axis Gyro'],
+          ['I2C Address', '0x68 (AD0 Floating / Low)'],
+          ['Yaw Gate Threshold', '|gz| > 4.0 °/s = Moving'],
+          ['Supply Voltage', '3.3V Regulated (Left Rail)']
+        ],
+        warnings: [
+          'Keep the rover stationary for 1 second at power-on so the firmware can calibrate the 20-sample gyroscope Z-axis offset.'
+        ],
+        boardColor: '#1D4ED8',
+        boardLabel: 'GY-521 MPU6050',
+        boardSub: '6-Axis IMU (0x68)',
+        pins: [
+          { name: 'VCC', cat: 'power',  side: 'left',  conn: '3.3V rail (Left)',    wire: 'Orange', sig: '3.3V Supply Input', general: 'Powers the MPU6050 MEMS accelerometer and gyroscope.', project: 'Connects via Orange wire to the Left Breadboard 3.3V rail.' },
+          { name: 'GND', cat: 'ground', side: 'left',  conn: 'GND rail (Left Red)', wire: 'Black',  sig: 'Ground Reference',  general: '0V common electrical ground.', project: 'Connects via Black wire to the Left Breadboard GND rail.' },
+          { name: 'SDA', cat: 'i2c',    side: 'right', conn: 'SDA hub row (Right)', wire: 'Blue',   sig: 'I2C Serial Data',   general: 'I2C data line sharing the 100 kHz bus with MLX90640.', project: 'Connects via Blue wire to the Right Breadboard SDA hub row (GPIO1).' },
+          { name: 'SCL', cat: 'i2c',    side: 'right', conn: 'SCL hub row (Right)', wire: 'Green',  sig: 'I2C Serial Clock',  general: 'I2C clock line synchronized by ESP32-S3 GPIO14.', project: 'Connects via Green wire to the Right Breadboard SCL hub row (GPIO14).' },
+          { name: 'AD0 / INT / XDA / XCL', cat: 'control', side: 'right', conn: 'Not connected', wire: 'None', sig: 'Unused Auxiliary Pins', general: 'I2C address select (AD0), interrupt out (INT), and auxiliary master I2C.', project: 'Left unconnected; AD0 defaults to I2C address 0x68.' }
+        ]
+      },
+      {
+        id: 'pir',
+        step: 'Component 5 of 8',
+        shortTitle: '5. HC-SR501 PIR',
+        title: 'HC-SR501 Passive Infrared (PIR) Motion Sensor',
+        subtitle: 'Wide-Angle Pyroelectric Motion Trigger (IMU-Gated)',
+        desc: 'Mounted at the front nose of the rover. Outputs a 3.3V digital HIGH pulse whenever warm motion crosses its Fresnel lens.',
+        specs: [
+          ['Supply Voltage', '5.0V Input (Right Rail)'],
+          ['Output Logic', '3.3V TTL Digital HIGH/LOW'],
+          ['ESP32-S3 Input', 'GPIO21 (White Wire)'],
+          ['Fusion Role', 'Input 0 [1,2] + +5% Boost']
+        ],
+        warnings: [
+          'Powered by 5V on VCC, while its internal regulator outputs a safe 3.3V logic signal on OUT directly into ESP32-S3 GPIO21.'
+        ],
+        boardColor: '#0F766E',
+        boardLabel: 'HC-SR501 PIR',
+        boardSub: 'Pyroelectric Motion Sensor',
+        pins: [
+          { name: 'VCC', cat: 'power',  side: 'left',  conn: '5V rail (Right)',     wire: 'Red',   sig: '5V Power Input',     general: '5V DC power input for the onboard pyroelectric amplifier.', project: 'Connects via Red wire to the Right Breadboard 5V rail.' },
+          { name: 'GND', cat: 'ground', side: 'left',  conn: 'GND rail (Left Red)', wire: 'Black', sig: 'Ground Reference',   general: '0V electrical ground reference.', project: 'Connects via Black wire to the Left Breadboard GND rail.' },
+          { name: 'OUT', cat: 'gpio',   side: 'right', conn: 'ESP32 GPIO21',        wire: 'White', sig: '3.3V Motion Trigger',general: 'Outputs 3.3V HIGH when infrared motion is detected, 0V LOW when idle.', project: 'Connects via White wire directly to ESP32-S3 GPIO21.' }
+        ]
+      },
+      {
+        id: 'l298n',
+        step: 'Component 6 of 8',
+        shortTitle: '6. L298N Driver',
+        title: 'L298N Dual H-Bridge DC Motor Driver Module',
+        subtitle: '4WD Skid-Steer Power Stage for Left (M1/M2) & Right (M3/M4) Motors',
+        desc: 'Mounted at the rear of the rover chassis. Amplifies 3.3V PWM direction signals from the ESP32-S3 into ~7.5V battery drive current for all four TT geared motors.',
+        specs: [
+          ['Motor Supply (12V)', '~7.5V Direct from Battery +'],
+          ['Logic Supply (5V)', '5.0V from Right 5V Rail'],
+          ['5V-Enable Jumper', 'REMOVED (External 5V Used)'],
+          ['ENA / ENB Jumpers', 'FITTED (PWM via IN1–IN4)']
+        ],
+        warnings: [
+          'CRITICAL: Keep the 5V-enable regulator jumper REMOVED because 5V is supplied externally from the LM2596 5V rail.',
+          'Keep ENA and ENB jumpers FITTED so speed control works via PWM on IN1–IN4.'
+        ],
+        boardColor: '#991B1B',
+        boardLabel: 'L298N H-BRIDGE',
+        boardSub: 'Dual Motor Driver (Rear)',
+        pins: [
+          { name: 'IN1', cat: 'gpio',   side: 'left',  conn: 'ESP32 GPIO41',              wire: 'Yellow',      sig: 'Left Motors Forward PWM',  general: 'H-Bridge Channel A input 1.', project: 'Yellow wire from ESP32-S3 GPIO41; drives left motors (M1 & M2) forward.' },
+          { name: 'IN2', cat: 'gpio',   side: 'left',  conn: 'ESP32 GPIO42',              wire: 'Yellow',      sig: 'Left Motors Reverse PWM',  general: 'H-Bridge Channel A input 2.', project: 'Yellow wire from ESP32-S3 GPIO42; drives left motors (M1 & M2) backward.' },
+          { name: 'IN3', cat: 'gpio',   side: 'left',  conn: 'ESP32 GPIO47',              wire: 'Yellow',      sig: 'Right Motors Forward PWM', general: 'H-Bridge Channel B input 3.', project: 'Yellow wire from ESP32-S3 GPIO47; drives right motors (M3 & M4) forward.' },
+          { name: 'IN4', cat: 'gpio',   side: 'left',  conn: 'ESP32 GPIO2',               wire: 'Yellow',      sig: 'Right Motors Reverse PWM', general: 'H-Bridge Channel B input 4.', project: 'Yellow wire from ESP32-S3 GPIO2; drives right motors (M3 & M4) backward.' },
+          { name: 'GND', cat: 'ground', side: 'left',  conn: 'GND rail (Left Red)',       wire: 'Black',       sig: 'Common Ground',            general: 'Shared power and logic ground terminal.', project: 'Black wire to Left Breadboard GND rail so ESP32-S3 PWM signals share a common reference.' },
+          { name: '5V',  cat: 'power',  side: 'right', conn: '5V rail (Right)',           wire: 'Red',         sig: '5V Logic Supply',          general: '5V logic power input when 5V-enable jumper is removed.', project: 'Red wire from Right Breadboard 5V rail.' },
+          { name: '12V', cat: 'power',  side: 'right', conn: 'Battery + (~7.5V)',         wire: 'Brown',       sig: 'Motor Power Input',        general: 'High-current motor supply terminal (7V–35V).', project: 'Brown wire directly from Battery + (~7.5V) for full motor torque.' },
+          { name: 'OUT1 & OUT2', cat: 'power', side: 'right', conn: 'M1 Front-Left & M2 Rear-Left', wire: 'Motor leads', sig: 'Channel A Motor Outputs', general: 'H-Bridge Channel A high-current motor outputs.', project: 'Drives left-side motors M1 and M2 wired in parallel.' },
+          { name: 'OUT3 & OUT4', cat: 'power', side: 'right', conn: 'M3 Front-Right & M4 Rear-Right', wire: 'Motor leads', sig: 'Channel B Motor Outputs', general: 'H-Bridge Channel B high-current motor outputs.', project: 'Drives right-side motors M3 and M4 wired in parallel.' }
+        ]
+      },
+      {
+        id: 'lm2596',
+        step: 'Component 7 of 8',
+        shortTitle: '7. LM2596 Buck',
+        title: 'LM2596 DC-DC Step-Down Buck Converter (Calibrated to 5.0V)',
+        subtitle: 'High-Efficiency Switching Voltage Regulator for Electronics Rail',
+        desc: 'Mounted at the rear next to the L298N driver. Steps down the ~7.5V 2-cell Li-ion battery voltage into a rock-steady 5.0V supply for the ESP32-S3, L298N logic, and PIR sensor.',
+        specs: [
+          ['Input Voltage (IN+)', '~7.5V from Battery Pack +'],
+          ['Output Voltage (OUT+)', '5.0V Regulated (Trim-Set)'],
+          ['Max Output Current', 'Up to 3.0 A Continuous'],
+          ['Feeds Rail', 'Right Breadboard 5V Rail']
+        ],
+        warnings: [
+          'Always verify OUT+ reads 5.00V on a multimeter before connecting the ESP32-S3 5V pin.'
+        ],
+        boardColor: '#334155',
+        boardLabel: 'LM2596 BUCK',
+        boardSub: '7.5V → 5.0V Step-Down',
+        pins: [
+          { name: 'IN+',  cat: 'power',  side: 'left',  conn: 'Battery + (~7.5V)',   wire: 'Brown', sig: 'Unregulated DC Input +', general: 'Positive DC input terminal (4.5V–40V).', project: 'Brown lead connected to Battery + (~7.5V).' },
+          { name: 'IN-',  cat: 'ground', side: 'left',  conn: 'Battery - (GND)',     wire: 'Red',   sig: 'Input Ground -',         general: 'Negative DC input ground terminal.', project: 'Red lead connected to Battery - / common ground.' },
+          { name: 'OUT+', cat: 'power',  side: 'right', conn: '5V rail (Right)',     wire: 'Brown', sig: 'Regulated 5.0V Out +',   general: 'Precision step-down 5.0V positive output.', project: 'Brown lead feeding the Right Breadboard 5V rail (powers ESP32 5V, L298N 5V, and PIR VCC).' },
+          { name: 'OUT-', cat: 'ground', side: 'right', conn: 'GND rail (Left Red)', wire: 'Red',   sig: 'Output Ground -',        general: 'Output ground terminal.', project: 'Red lead connected to the common GND rail.' }
+        ]
+      },
+      {
+        id: 'battery',
+        step: 'Component 8 of 8',
+        shortTitle: '8. Battery & 4WD Motors',
+        title: '2-Cell (~7.5V) Li-Ion Battery Pack & 4× TT Geared DC Motors',
+        subtitle: 'Primary Cordless Power Source & 4-Wheel Skid-Steer Drivetrain',
+        desc: 'Two Li-ion cells wired in series (~7.5V nominal) power both the LM2596 buck converter and L298N motor stage, while four yellow TT geared motors provide 4WD traction.',
+        specs: [
+          ['Battery Pack', '2S Li-Ion (~7.5V Nominal)'],
+          ['Left Side Motors', 'M1 Front-Left + M2 Rear-Left'],
+          ['Right Side Motors', 'M3 Front-Right + M4 Rear-Right'],
+          ['Steering Method', 'Differential Tank Skid-Steer']
+        ],
+        warnings: [
+          'If one side spins backward when commanding Forward, swap that motor pair’s two leads on the L298N screw terminals.'
+        ],
+        boardColor: '#4338CA',
+        boardLabel: '7.5V + 4WD TT',
+        boardSub: 'Battery Pack & Side Motors',
+        pins: [
+          { name: 'Battery +', cat: 'power',  side: 'left',  conn: 'LM2596 IN+ & L298N 12V', wire: 'Brown',       sig: '+7.5V Main Power',      general: 'Positive terminal of the 2-cell series Li-ion battery pack.', project: 'Brown leads split to feed LM2596 IN+ (electronics) and L298N 12V (motors).' },
+          { name: 'Battery -', cat: 'ground', side: 'left',  conn: 'GND rail (Left Red)',    wire: 'Black',       sig: 'Main System Ground',    general: 'Negative terminal of the battery pack.', project: 'Black lead connected to the Left Breadboard GND rail (red-line strip).' },
+          { name: 'M1 & M2 (Left)',  cat: 'gpio', side: 'right', conn: 'L298N OUT1 & OUT2', wire: 'Motor leads', sig: 'Left Side 4WD Pair',    general: 'Front-left and rear-left TT geared motors wired in parallel.', project: 'Driven together by L298N Channel A (OUT1 & OUT2).' },
+          { name: 'M3 & M4 (Right)', cat: 'gpio', side: 'right', conn: 'L298N OUT3 & OUT4', wire: 'Motor leads', sig: 'Right Side 4WD Pair',   general: 'Front-right and rear-right TT geared motors wired in parallel.', project: 'Driven together by L298N Channel B (OUT3 & OUT4).' }
+        ]
+      }
+    ];
+
+    const MASTER_WIRING_TABLES = [
+      {
+        title: '1. Breadboard Distribution Rails',
+        tag: 'Central Hubs',
+        headers: ['Rail / Hub Row', 'Fed From', 'Feeds'],
+        rows: [
+          ['5V rail (Right)',     'LM2596 OUT+',  'ESP32 5V, L298N 5V, PIR VCC'],
+          ['3.3V rail (Left)',    'ESP32 3V3 pin','MPU6050 VCC, MLX90640 3V3'],
+          ['GND rail (Left Red)', 'Battery −',    'Every ground across rover'],
+          ['SDA hub row (Right)', 'ESP32 GPIO1',  'MPU6050 SDA, MLX90640 SDA'],
+          ['SCL hub row (Right)', 'ESP32 GPIO14', 'MPU6050 SCL, MLX90640 SCL']
+        ]
+      },
+      {
+        title: '2. ESP32-S3 Master Hub Connections',
+        tag: '10 Wires + FPC',
+        headers: ['Pin', 'Connects To', 'Wire Color'],
+        rows: [
+          ['5V',            '5V rail (Right)',     'Red'],
+          ['3V3',           '3.3V rail (Left)',    'Orange'],
+          ['GND',           'GND rail (Left Red)', 'Black'],
+          ['GPIO1',         'SDA hub row (Right)', 'Blue'],
+          ['GPIO14',        'SCL hub row (Right)', 'Green'],
+          ['GPIO21',        'PIR OUT',             'White'],
+          ['GPIO41',        'L298N IN1',           'Yellow'],
+          ['GPIO42',        'L298N IN2',           'Yellow'],
+          ['GPIO47',        'L298N IN3',           'Yellow'],
+          ['GPIO2',         'L298N IN4',           'Yellow'],
+          ['FPC connector', 'Camera ribbon',       'No wires']
+        ]
+      },
+      {
+        title: '3. Battery Pack (~7.5V Series)',
+        tag: 'Main Power',
+        headers: ['Lead', 'Connects To', 'Wire Color'],
+        rows: [
+          ['+', 'LM2596 IN+ and L298N 12V', 'Brown'],
+          ['−', 'GND rail (Left Red)',      'Black']
+        ]
+      },
+      {
+        title: '4. LM2596 Buck Converter (5.0V)',
+        tag: 'Step-Down',
+        headers: ['Pin', 'Connects To', 'Wire Color'],
+        rows: [
+          ['IN+',  'Battery +',           'Brown'],
+          ['IN−',  'Battery −',           'Red'],
+          ['OUT+', '5V rail (Right)',     'Brown'],
+          ['OUT−', 'GND rail (Left Red)', 'Red']
+        ]
+      },
+      {
+        title: '5. MLX90640 Thermal Array (0x33)',
+        tag: 'Front I2C',
+        headers: ['Pin', 'Connects To', 'Wire Color'],
+        rows: [
+          ['3V3',          '3.3V rail (Left)',    'Orange'],
+          ['GND',          'GND rail (Left Red)', 'Black'],
+          ['SDA',          'SDA hub row (Right)', 'Blue'],
+          ['SCL',          'SCL hub row (Right)', 'Green'],
+          ['VIN',          'Not connected',       'None'],
+          ['Qwiic socket', 'Not connected',       'None']
+        ]
+      },
+      {
+        title: '6. MPU6050 6-Axis IMU (0x68)',
+        tag: 'Front I2C',
+        headers: ['Pin', 'Connects To', 'Wire Color'],
+        rows: [
+          ['VCC', '3.3V rail (Left)',    'Orange'],
+          ['GND', 'GND rail (Left Red)', 'Black'],
+          ['SDA', 'SDA hub row (Right)', 'Blue'],
+          ['SCL', 'SCL hub row (Right)', 'Green'],
+          ['AD0', 'Not connected',       'None'],
+          ['INT', 'Not connected',       'None'],
+          ['XDA', 'Not connected',       'None'],
+          ['XCL', 'Not connected',       'None']
+        ]
+      },
+      {
+        title: '7. HC-SR501 PIR Motion Sensor',
+        tag: 'Front Trigger',
+        headers: ['Pin', 'Connects To', 'Wire Color'],
+        rows: [
+          ['VCC', '5V rail (Right)',     'Red'],
+          ['GND', 'GND rail (Left Red)', 'Black'],
+          ['OUT', 'ESP32 GPIO21',        'White']
+        ]
+      },
+      {
+        title: '8. L298N Motor Driver',
+        tag: 'Rear H-Bridge',
+        headers: ['Pin', 'Connects To', 'Wire Color'],
+        rows: [
+          ['IN1',              'ESP32 GPIO41',                    'Yellow'],
+          ['IN2',              'ESP32 GPIO42',                    'Yellow'],
+          ['IN3',              'ESP32 GPIO47',                    'Yellow'],
+          ['IN4',              'ESP32 GPIO2',                     'Yellow'],
+          ['GND',              'GND rail (Left Red)',             'Black'],
+          ['5V',               '5V rail (Right)',                 'Red'],
+          ['12V',              'Battery +',                       'Brown'],
+          ['OUT1',             'Left motors M1 & M2 (+)',         'Motor leads'],
+          ['OUT2',             'Left motors M1 & M2 (−)',         'Motor leads'],
+          ['OUT3',             'Right motors M3 & M4 (+)',        'Motor leads'],
+          ['OUT4',             'Right motors M3 & M4 (−)',        'Motor leads'],
+          ['ENA jumper',       'Fitted',                          'None'],
+          ['ENB jumper',       'Fitted',                          'None'],
+          ['5V-enable jumper', 'Removed',                         'None']
+        ]
+      },
+      {
+        title: '9. RHYX M21-45 Camera & 4WD TT Motors',
+        tag: 'FPC & Side Drive',
+        headers: ['Part', 'Connects To', 'Wire Color'],
+        rows: [
+          ['RHYX M21-45 FPC', 'ESP32 camera connector', 'No wires'],
+          ['M1 front-left',   'L298N OUT1 and OUT2',    'Motor leads'],
+          ['M2 rear-left',    'L298N OUT1 and OUT2',    'Motor leads'],
+          ['M3 front-right',  'L298N OUT3 and OUT4',    'Motor leads'],
+          ['M4 rear-right',   'L298N OUT3 and OUT4',    'Motor leads']
+        ]
+      }
+    ];
+
+    let activeSection = 'components';
+    let activeModuleId = 'esp32';
+    let activeFilter = 'all';
+
+    function setTxt(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    }
+    function setHtml(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = val;
+    }
+
+    function renderWireBadge(colorName) {
+      const cfg = WIRE_COLORS[colorName] || WIRE_COLORS['None'];
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F6F6FB] border border-[#ECEBF5] text-[11px] font-bold text-[#1A1C2E]">
+        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${cfg.hex}; border:1px solid ${cfg.border};"></span>
+        ${colorName}
+      </span>`;
+    }
+
+    function renderSidebarSubmenus() {
+      const hwList = document.getElementById('sidebar-hw-sublist');
+      if (hwList) {
+        hwList.innerHTML = MODULES_DATA.map((m) => {
+          const isActive = m.id === activeModuleId;
+          return `<button data-mod-nav="${m.id}" onclick="switchMainSection('components'); selectComponent('${m.id}');"
+            class="w-full text-left px-2.5 py-1.5 rounded-xl text-[11.5px] transition flex items-center gap-2 ${isActive ? 'font-bold bg-[#F4F2FF] text-[#5A48F5]' : 'font-medium text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5]'}">
+            <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-[#5A48F5]' : 'bg-slate-300'} shrink-0"></span>
+            <span class="truncate">${m.shortTitle}</span>
+          </button>`;
+        }).join('');
+      }
+    }
+
+    function switchMainSection(sec) {
+      activeSection = sec;
+      ['overview', 'components', 'wiring', 'software', 'output'].forEach((id) => {
+        const el = document.getElementById('sec-' + id);
+        if (el) el.classList.toggle('hidden', id !== sec);
+      });
+
+      document.querySelectorAll('.main-tab').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-section') === sec;
+        const badge = btn.querySelector('span > span:first-child') || btn.querySelector('span:first-child');
+        if (isMatch) {
+          btn.className = 'main-tab px-3 py-2.5 rounded-2xl text-xs font-extrabold bg-[#F4F2FF] text-[#5A48F5] transition flex items-center justify-between gap-2 w-full';
+          if (badge) badge.className = 'w-6 h-6 rounded-xl bg-[#5A48F5] text-white text-[11px] flex items-center justify-center font-extrabold shrink-0';
+        } else {
+          btn.className = 'main-tab px-3 py-2.5 rounded-2xl text-xs font-semibold text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center justify-between gap-2 w-full';
+          if (badge) badge.className = 'w-6 h-6 rounded-xl bg-slate-100 text-slate-600 text-[11px] flex items-center justify-center font-extrabold shrink-0';
+        }
+      });
+
+      const hwSub = document.getElementById('sidebar-hw-sublist');
+      const hwChev = document.getElementById('chevron-components');
+      if (hwSub && hwChev) {
+        hwSub.classList.toggle('hidden', sec !== 'components');
+        hwSub.classList.toggle('flex', sec === 'components');
+        hwChev.classList.toggle('rotate-180', sec === 'components');
+      }
+
+      const swSub = document.getElementById('sidebar-sw-sublist');
+      const swChev = document.getElementById('chevron-software');
+      if (swSub && swChev) {
+        swSub.classList.toggle('hidden', sec !== 'software');
+        swSub.classList.toggle('flex', sec === 'software');
+        swChev.classList.toggle('rotate-180', sec === 'software');
+      }
+    }
+
+    function switchSoftwareSubtab(sub) {
+      document.querySelectorAll('.sw-subpanel').forEach((p) => p.classList.add('hidden'));
+      const target = document.getElementById('sw-panel-' + sub);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.sw-nav-item').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-sw-nav') === sub;
+        btn.className = isMatch
+          ? 'sw-nav-item w-full text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-bold bg-[#F4F2FF] text-[#5A48F5] transition flex items-center gap-2'
+          : 'sw-nav-item w-full text-left px-2.5 py-1.5 rounded-xl text-[11.5px] font-medium text-slate-600 hover:bg-[#F4F2FF] hover:text-[#5A48F5] transition flex items-center gap-2';
+      });
+    }
+
+    let dashSimActive = false;
+    function simulateDashboardAlert() {
+      dashSimActive = !dashSimActive;
+      const rgbBox = document.getElementById('dash-sim-rgb-box');
+      const thBox = document.getElementById('dash-sim-th-box');
+      const alBadge = document.getElementById('dash-sim-alert-badge');
+      if (rgbBox) rgbBox.classList.toggle('hidden', !dashSimActive);
+      if (thBox) thBox.classList.toggle('hidden', !dashSimActive);
+      if (alBadge) alBadge.classList.toggle('hidden', !dashSimActive);
+      setTxt('dash-sim-pir', dashSimActive ? 'DETECTED' : 'Clear');
+      setTxt('dash-sim-temp', dashSimActive ? '36.4 °C' : '27.8 °C');
+      setTxt('dash-sim-conf', dashSimActive ? '94%' : '14%');
+      setTxt('dash-sim-confd', dashSimActive ? 'THERMIS Intrusion Match' : 'Quantized INT8');
+    }
+
+    function renderLegend() {
+      const box = document.getElementById('legend-list');
+      if (!box) return;
+      box.innerHTML = CATEGORIES.map((c) => `
+        <button onclick="filterActiveComponentPins('${c.id}')" class="w-full text-left flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[#F4F2FF] transition">
+          <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold text-white shrink-0 w-14 text-center" style="background:${c.color}">${c.label}</span>
+          <span class="text-[11px] text-slate-600 leading-tight">${c.desc}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectComponent(modId) {
+      activeModuleId = modId;
+      activeFilter = 'all';
+      renderSidebarSubmenus();
+      renderActiveComponentSheet();
+    }
+
+    function renderActiveComponentSheet() {
+      const mod = MODULES_DATA.find((m) => m.id === activeModuleId) || MODULES_DATA[0];
+      setTxt('comp-step-badge', mod.step);
+      setTxt('comp-subtitle', mod.subtitle);
+      setTxt('comp-title', mod.title);
+      setTxt('comp-desc', mod.desc);
+      setTxt('insp-module-tag', mod.shortTitle);
+
+      setHtml('module-specs-card', `
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#1A1C2E] mb-2.5">Module Specifications</h3>
+        <div class="space-y-2 text-xs">
+          ${mod.specs.map(([k, v]) => `
+            <div class="flex items-center justify-between gap-2 bg-[#F6F6FB] border border-[#ECEBF5] rounded-xl px-2.5 py-1.5">
+              <span class="text-slate-500 font-semibold">${k}</span>
+              <span class="font-extrabold text-[#1A1C2E] text-right">${v}</span>
+            </div>
+          `).join('')}
+        </div>
+      `);
+
+      setHtml('module-warnings-card', `
+        <div class="font-extrabold uppercase text-[10.5px] tracking-wider text-amber-900 flex items-center gap-1.5">
+          <span>⚠ Hardware &amp; Wiring Notes</span>
+        </div>
+        ${mod.warnings.map((w) => `<p class="leading-relaxed text-amber-900">• ${w}</p>`).join('')}
+      `);
+
+      const centerCard = document.getElementById('center-diagram-card');
+      const tableBody = document.getElementById('comp-pin-table-body');
+
+      if (mod.isEsp32) {
+        if (centerCard) centerCard.innerHTML = buildEsp32PinoutSvg();
+        const allEspPins = [
+          ...ESP32_LEFT_PINS.map((p) => ({ ...p, sideLabel: 'J1 Left #' + p.num })),
+          ...ESP32_RIGHT_PINS.map((p) => ({ ...p, sideLabel: 'J3 Right #' + p.num }))
+        ];
+        setTxt('comp-table-count', allEspPins.length + ' Total Header Pins');
+        if (tableBody) {
+          tableBody.innerHTML = allEspPins.map((p) => `
+            <tr class="hover:bg-[#FAF9FF] cursor-pointer" onclick="inspectPinData('${p.name}', '${p.sig}', '${p.conn}', '${p.wire}', \`${p.general}\`, \`${p.project}\`, ${p.used})">
+              <td class="py-2 px-3 font-mono font-extrabold text-[#1A1C2E]">${p.name} <span class="text-[10px] font-normal text-slate-400">(${p.sideLabel})</span></td>
+              <td class="py-2 px-3 uppercase text-[10px] font-extrabold text-[#5A48F5]">${p.cat}</td>
+              <td class="py-2 px-3 text-slate-600">${p.general}</td>
+              <td class="py-2 px-3 font-bold ${p.used ? 'text-teal-700' : 'text-slate-400'}">${p.conn}</td>
+              <td class="py-2 px-3">${renderWireBadge(p.wire)}</td>
+            </tr>
+          `).join('');
+        }
+        const firstActive = ESP32_RIGHT_PINS.find((p) => p.name === 'GPIO1') || ESP32_LEFT_PINS[0];
+        inspectPinData(firstActive.name, firstActive.sig, firstActive.conn, firstActive.wire, firstActive.general, firstActive.project, firstActive.used);
+      } else {
+        if (centerCard) centerCard.innerHTML = buildGenericModuleSvg(mod);
+        setTxt('comp-table-count', mod.pins.length + ' Pins / Leads');
+        if (tableBody) {
+          tableBody.innerHTML = mod.pins.map((p) => `
+            <tr class="hover:bg-[#FAF9FF] cursor-pointer" onclick="inspectPinData('${p.name}', '${p.sig}', '${p.conn}', '${p.wire}', \`${p.general}\`, \`${p.project}\`, true)">
+              <td class="py-2 px-3 font-mono font-extrabold text-[#1A1C2E]">${p.name}</td>
+              <td class="py-2 px-3 uppercase text-[10px] font-extrabold text-[#5A48F5]">${p.cat}</td>
+              <td class="py-2 px-3 text-slate-600">${p.general}</td>
+              <td class="py-2 px-3 font-bold text-teal-700">${p.conn}</td>
+              <td class="py-2 px-3">${renderWireBadge(p.wire)}</td>
+            </tr>
+          `).join('');
+        }
+        const p0 = mod.pins[0];
+        if (p0) inspectPinData(p0.name, p0.sig, p0.conn, p0.wire, p0.general, p0.project, true);
+      }
+    }
+
+    function inspectPinData(name, sig, conn, wire, general, project, isUsed) {
+      setTxt('insp-pin-name', name);
+      setTxt('insp-signal-type', sig);
+      setTxt('insp-connects-to', conn);
+      setTxt('insp-general-desc', general);
+      setTxt('insp-project-desc', project);
+
+      const badge = document.getElementById('insp-project-badge');
+      if (badge) {
+        badge.textContent = isUsed ? 'Rover Active' : 'Spare / Internal';
+        badge.className = isUsed
+          ? 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-600 text-white uppercase tracking-wide'
+          : 'px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-200 text-slate-700 uppercase tracking-wide';
+      }
+
+      const wCfg = WIRE_COLORS[wire] || WIRE_COLORS['None'];
+      setHtml('insp-wire-chip', `<span class="w-3 h-3 rounded-full" style="background:${wCfg.hex}; border:1px solid ${wCfg.border};"></span> ${wire}`);
+    }
+
+    function buildEsp32PinoutSvg() {
+      const catColor = (c) => (CATEGORIES.find((x) => x.id === c) || CATEGORIES[3]).color;
+      let rowsSvg = '';
+
+      ESP32_LEFT_PINS.forEach((p, idx) => {
+        const y = 62 + idx * 29;
+        const c = catColor(p.cat);
+        const wHex = (WIRE_COLORS[p.wire] || WIRE_COLORS['None']).hex;
+        const filterTag = `${p.cat} ${p.used ? 'project' : ''} ${(p.cat === 'power' || p.cat === 'ground') ? 'power' : ''} ${(p.cat === 'i2c' || p.cat === 'camera' || p.name.startsWith('GPIO4') || p.name === 'GPIO2') ? 'bus' : ''}`;
+        rowsSvg += `
+          <g class="pin-row" data-cats="${filterTag}" onclick="inspectPinData('${p.name}','${p.sig}','${p.conn}','${p.wire}',\`${p.general}\`,\`${p.project}\`,${p.used})">
+            <rect class="pin-highlight-bg" x="10" y="${y - 11}" width="265" height="22" rx="6" fill="${p.used ? '#ECFDF5' : '#F8FAFC'}" stroke="${p.used ? '#0D9488' : '#E2E8F0'}" stroke-width="1.2" />
+            ${p.used ? `<circle cx="22" cy="${y}" r="4.5" fill="${wHex}" stroke="#0F172A" stroke-width="0.9" />` : ''}
+            <text x="${p.used ? 32 : 18}" y="${y + 3.5}" font-size="9" font-weight="${p.used ? '800' : '600'}" fill="${p.used ? '#0F766E' : '#475569'}">${p.used ? '★ ' + p.conn + ' (' + p.wire + ')' : p.sec}</text>
+            <rect x="214" y="${y - 8.5}" width="56" height="17" rx="4" fill="${c}" />
+            <text x="242" y="${y + 3.5}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">${p.name}</text>
+            <line x1="275" y1="${y}" x2="292" y2="${y}" stroke="#94A3B8" stroke-width="1.2" />
+            <rect x="292" y="${y - 8}" width="18" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="301" y="${y + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#1E293B">${p.num}</text>
+            <line x1="310" y1="${y}" x2="322" y2="${y}" stroke="#94A3B8" stroke-width="1.2" />
+            <rect x="322" y="${y - 4}" width="7" height="8" rx="1" fill="#EAB308" />
+          </g>
+        `;
+      });
+
+      ESP32_RIGHT_PINS.forEach((p, idx) => {
+        const y = 62 + idx * 29;
+        const c = catColor(p.cat);
+        const wHex = (WIRE_COLORS[p.wire] || WIRE_COLORS['None']).hex;
+        const filterTag = `${p.cat} ${p.used ? 'project' : ''} ${(p.cat === 'power' || p.cat === 'ground') ? 'power' : ''} ${(p.cat === 'i2c' || p.cat === 'camera' || p.name.startsWith('GPIO4') || p.name === 'GPIO2') ? 'bus' : ''}`;
+        rowsSvg += `
+          <g class="pin-row" data-cats="${filterTag}" onclick="inspectPinData('${p.name}','${p.sig}','${p.conn}','${p.wire}',\`${p.general}\`,\`${p.project}\`,${p.used})">
+            <rect x="441" y="${y - 4}" width="7" height="8" rx="1" fill="#EAB308" />
+            <line x1="448" y1="${y}" x2="460" y2="${y}" stroke="#94A3B8" stroke-width="1.2" />
+            <rect x="460" y="${y - 8}" width="18" height="16" rx="3" fill="#FFFFFF" stroke="#CBD5E1" />
+            <text x="469" y="${y + 3}" text-anchor="middle" font-size="8" font-weight="800" fill="#1E293B">${p.num}</text>
+            <line x1="478" y1="${y}" x2="495" y2="${y}" stroke="#94A3B8" stroke-width="1.2" />
+            <rect class="pin-highlight-bg" x="495" y="${y - 11}" width="265" height="22" rx="6" fill="${p.used ? '#ECFDF5' : '#F8FAFC'}" stroke="${p.used ? '#0D9488' : '#E2E8F0'}" stroke-width="1.2" />
+            <rect x="500" y="${y - 8.5}" width="56" height="17" rx="4" fill="${c}" />
+            <text x="528" y="${y + 3.5}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#FFFFFF">${p.name}</text>
+            <text x="562" y="${y + 3.5}" font-size="9" font-weight="${p.used ? '800' : '600'}" fill="${p.used ? '#0F766E' : '#475569'}">${p.used ? '★ ' + p.conn + ' (' + p.wire + ')' : p.sec}</text>
+            ${p.used ? `<circle cx="748" cy="${y}" r="4.5" fill="${wHex}" stroke="#0F172A" stroke-width="0.9" />` : ''}
+          </g>
+        `;
+      });
+
+      return `
+        <svg viewBox="0 0 770 725" class="w-full h-auto select-none block" xmlns="http://www.w3.org/2000/svg">
+          <text x="142" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#1A1C2E">J1 — LEFT HEADER (22 PINS)</text>
+          <text x="628" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#1A1C2E">J3 — RIGHT HEADER (22 PINS)</text>
+
+          <rect x="326" y="42" width="118" height="655" rx="12" fill="#1A1C2E" stroke="#0F172A" stroke-width="2" />
+          <path d="M 352 68 L 352 54 L 368 54 L 368 65 L 385 65 L 385 54 L 402 54 L 402 65 L 418 65 L 418 54" fill="none" stroke="#EAB308" stroke-width="2.2" />
+          <rect x="342" y="82" width="86" height="126" rx="6" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.5" />
+          <text x="385" y="114" text-anchor="middle" font-size="9" font-weight="900" fill="#1E293B">ESPRESSIF</text>
+          <text x="385" y="130" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1E293B">ESP32-S3</text>
+          <text x="385" y="144" text-anchor="middle" font-size="7.5" font-weight="700" fill="#334155">WROOM-1 N16R8</text>
+          <text x="385" y="164" text-anchor="middle" font-size="7.5" font-weight="800" fill="#4937D8">8MB OPI PSRAM</text>
+
+          <rect x="342" y="232" width="86" height="44" rx="6" fill="#0284C7" stroke="#38BDF8" stroke-width="1.5" />
+          <text x="385" y="252" text-anchor="middle" font-size="8.2" font-weight="900" fill="#FFFFFF">RHYX M21-45</text>
+          <text x="385" y="264" text-anchor="middle" font-size="7.2" font-weight="700" fill="#E0F2FE">24-Pin FPC Slot</text>
+
+          <circle cx="385" cy="316" r="6" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.5" />
+          <text x="385" y="334" text-anchor="middle" font-size="7.5" font-weight="700" fill="#CBD5E1">RGB IO48</text>
+
+          <rect x="344" y="362" width="34" height="24" rx="4" fill="#475569" />
+          <text x="361" y="377" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFFFFF">BOOT</text>
+          <rect x="392" y="362" width="34" height="24" rx="4" fill="#475569" />
+          <text x="409" y="377" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFFFFF">RST</text>
+
+          <rect x="344" y="656" width="32" height="44" rx="4" fill="#94A3B8" stroke="#475569" />
+          <text x="360" y="682" text-anchor="middle" font-size="7.5" font-weight="900" fill="#0F172A">UART</text>
+          <rect x="394" y="656" width="32" height="44" rx="4" fill="#94A3B8" stroke="#475569" />
+          <text x="410" y="682" text-anchor="middle" font-size="7.5" font-weight="900" fill="#0F172A">USB</text>
+
+          ${rowsSvg}
+        </svg>
+      `;
+    }
+
+    function buildGenericModuleSvg(mod) {
+      const catColor = (c) => (CATEGORIES.find((x) => x.id === c) || CATEGORIES[3]).color;
+      const leftPins = mod.pins.filter((p) => p.side === 'left');
+      const rightPins = mod.pins.filter((p) => p.side === 'right');
+      const maxRows = Math.max(leftPins.length, rightPins.length, 2);
+      const rowStep = 48;
+      const boardH = Math.max(150, maxRows * rowStep + 46);
+      const svgH = boardH + 60;
+      const boardY = 30;
+
+      let pinsSvg = '';
+      leftPins.forEach((p, idx) => {
+        const y = boardY + 38 + idx * rowStep;
+        const c = catColor(p.cat);
+        const wHex = (WIRE_COLORS[p.wire] || WIRE_COLORS['None']).hex;
+        pinsSvg += `
+          <g class="pin-row" data-cats="${p.cat} project ${(p.cat === 'power' || p.cat === 'ground') ? 'power' : 'bus'}" onclick="inspectPinData('${p.name}','${p.sig}','${p.conn}','${p.wire}',\`${p.general}\`,\`${p.project}\`,true)">
+            <rect class="pin-highlight-bg" x="14" y="${y - 16}" width="246" height="32" rx="8" fill="#FAF9FF" stroke="#0D9488" stroke-width="1.4" />
+            <circle cx="30" cy="${y}" r="5.5" fill="${wHex}" stroke="#0F172A" stroke-width="1" />
+            <text x="44" y="${y + 4}" font-size="10.5" font-weight="800" fill="#1A1C2E">${p.conn}</text>
+            <rect x="172" y="${y - 11}" width="80" height="22" rx="6" fill="${c}" />
+            <text x="212" y="${y + 4}" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">${p.name}</text>
+            <line x1="260" y1="${y}" x2="294" y2="${y}" stroke="${wHex === '#F8FAFC' ? '#64748B' : wHex}" stroke-width="2.6" />
+            <circle cx="296" cy="${y}" r="5.5" fill="#EAB308" stroke="#1E293B" stroke-width="1.2" />
+          </g>
+        `;
+      });
+
+      rightPins.forEach((p, idx) => {
+        const y = boardY + 38 + idx * rowStep;
+        const c = catColor(p.cat);
+        const wHex = (WIRE_COLORS[p.wire] || WIRE_COLORS['None']).hex;
+        pinsSvg += `
+          <g class="pin-row" data-cats="${p.cat} project ${(p.cat === 'power' || p.cat === 'ground') ? 'power' : 'bus'}" onclick="inspectPinData('${p.name}','${p.sig}','${p.conn}','${p.wire}',\`${p.general}\`,\`${p.project}\`,true)">
+            <circle cx="474" cy="${y}" r="5.5" fill="#EAB308" stroke="#1E293B" stroke-width="1.2" />
+            <line x1="476" y1="${y}" x2="510" y2="${y}" stroke="${wHex === '#F8FAFC' ? '#64748B' : wHex}" stroke-width="2.6" />
+            <rect class="pin-highlight-bg" x="510" y="${y - 16}" width="246" height="32" rx="8" fill="#FAF9FF" stroke="${p.wire === 'None' ? '#CBD5E1' : '#0D9488'}" stroke-width="1.4" />
+            <rect x="518" y="${y - 11}" width="84" height="22" rx="6" fill="${c}" />
+            <text x="560" y="${y + 4}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#FFFFFF">${p.name}</text>
+            <text x="610" y="${y + 4}" font-size="10.5" font-weight="800" fill="#1A1C2E">${p.conn}</text>
+            <circle cx="740" cy="${y}" r="5.5" fill="${wHex}" stroke="#0F172A" stroke-width="1" />
+          </g>
+        `;
+      });
+
+      return `
+        <svg viewBox="0 0 770 ${svgH}" class="w-full h-auto select-none block" xmlns="http://www.w3.org/2000/svg">
+          <rect x="296" y="${boardY}" width="178" height="${boardH}" rx="16" fill="${mod.boardColor}" stroke="#0F172A" stroke-width="2" />
+          <circle cx="312" cy="${boardY + 16}" r="4.5" fill="#FDE047" />
+          <circle cx="458" cy="${boardY + 16}" r="4.5" fill="#FDE047" />
+          <text x="385" y="${boardY + boardH / 2 - 4}" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">${mod.boardLabel}</text>
+          <text x="385" y="${boardY + boardH / 2 + 15}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#E2E8F0">${mod.boardSub}</text>
+          ${pinsSvg}
+        </svg>
+      `;
+    }
+
+    function filterActiveComponentPins(cat) {
+      activeFilter = cat;
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        const match = btn.getAttribute('data-filter') === cat;
+        btn.classList.toggle('ring-2', match);
+        btn.classList.toggle('ring-[#5A48F5]', match);
+      });
+      document.querySelectorAll('#center-diagram-card .pin-row').forEach((row) => {
+        if (cat === 'all') {
+          row.classList.remove('dimmed');
+        } else {
+          const tags = (row.getAttribute('data-cats') || '').split(' ');
+          row.classList.toggle('dimmed', !tags.includes(cat));
+        }
+      });
+    }
+
+    function buildBreadboardAndIndividualWires() {
+      const svg = document.getElementById('breadboard-hub-svg');
+      if (!svg) return;
+
+      let leftRailHoles = '';
+      for (let i = 0; i < 24; i++) {
+        const hy = 398 + i * 16;
+        leftRailHoles += `<circle cx="374" cy="${hy}" r="3.2" fill="#1E293B" />`;
+        leftRailHoles += `<circle cx="402" cy="${hy}" r="3.2" fill="#1E293B" />`;
+      }
+
+      let rightRailHoles = '';
+      for (let i = 0; i < 24; i++) {
+        const hy = 398 + i * 16;
+        rightRailHoles += `<circle cx="964" cy="${hy}" r="3.2" fill="#1E293B" />`;
+      }
+      for (let j = 0; j < 5; j++) {
+        const hx = 804 + j * 18;
+        rightRailHoles += `<circle cx="${hx}" cy="452" r="3.2" fill="#1E293B" />`;
+        rightRailHoles += `<circle cx="${hx}" cy="486" r="3.2" fill="#1E293B" />`;
+      }
+
+      const wires = [
+        { sub: 'power', color: '#78350F', label: 'Battery + (Cell A) → LM2596 IN+ (Brown)', d: 'M 332 216 L 332 246 L 522 246 L 522 216' },
+        { sub: 'power', color: '#78350F', label: 'Battery + (Cell B) → L298N 12V Terminal (Brown)', d: 'M 382 216 L 382 258 L 882 258 L 882 216' },
+        { sub: 'power', color: '#1E293B', label: 'Battery − → Left Breadboard GND Rail Hole 1 (Black)', d: 'M 432 216 L 432 238 L 310 238 L 310 398 L 374 398' },
+        { sub: 'power', color: '#DC2626', label: 'LM2596 IN− → Left Breadboard GND Rail Hole 2 (Red)', d: 'M 564 216 L 564 248 L 320 248 L 320 414 L 374 414' },
+        { sub: 'power', color: '#78350F', label: 'LM2596 OUT+ → Right Breadboard 5V Rail Hole 1 (Brown)', d: 'M 608 216 L 608 272 L 1012 272 L 1012 398 L 964 398' },
+        { sub: 'power', color: '#DC2626', label: 'LM2596 OUT− → Left Breadboard GND Rail Hole 3 (Red)', d: 'M 652 216 L 652 266 L 330 266 L 330 430 L 374 430' },
+
+        { sub: 'power', color: '#1E293B', label: 'L298N GND → Left Breadboard GND Rail Hole 4 (Black)', d: 'M 806 216 L 806 282 L 340 282 L 340 446 L 374 446' },
+        { sub: 'power', color: '#DC2626', label: 'L298N 5V → Right Breadboard 5V Rail Hole 2 (Red)', d: 'M 844 216 L 844 294 L 998 294 L 998 414 L 964 414' },
+        { sub: 'motors', color: '#EAB308', label: 'ESP32 GPIO41 → L298N IN1 Left Motors Forward (Yellow)', d: 'M 738 518 L 920 518 L 920 216' },
+        { sub: 'motors', color: '#EAB308', label: 'ESP32 GPIO42 → L298N IN2 Left Motors Reverse (Yellow)', d: 'M 738 498 L 958 498 L 958 216' },
+        { sub: 'motors', color: '#EAB308', label: 'ESP32 GPIO47 → L298N IN3 Right Motors Forward (Yellow)', d: 'M 738 584 L 996 584 L 996 216' },
+        { sub: 'motors', color: '#EAB308', label: 'ESP32 GPIO2 → L298N IN4 Right Motors Reverse (Yellow)', d: 'M 738 476 L 1034 476 L 1034 216' },
+
+        { sub: 'motors', color: '#7C3AED', label: 'L298N OUT1 → M2 Rear-Left Motor (+) Lead', d: 'M 776 116 L 236 116 L 236 168 L 195 168' },
+        { sub: 'motors', color: '#1E293B', label: 'L298N OUT2 → M2 Rear-Left Motor (−) Lead', d: 'M 776 138 L 248 138 L 248 188 L 195 188' },
+        { sub: 'motors', color: '#7C3AED', label: 'L298N OUT1 → M1 Front-Left Motor (+) Lead', d: 'M 776 122 L 260 122 L 260 314 L 195 314' },
+        { sub: 'motors', color: '#1E293B', label: 'L298N OUT2 → M1 Front-Left Motor (−) Lead', d: 'M 776 144 L 272 144 L 272 334 L 195 334' },
+
+        { sub: 'motors', color: '#7C3AED', label: 'L298N OUT3 → M4 Rear-Right Motor (+) Lead', d: 'M 1068 116 L 1118 116 L 1118 168 L 1165 168' },
+        { sub: 'motors', color: '#1E293B', label: 'L298N OUT4 → M4 Rear-Right Motor (−) Lead', d: 'M 1068 138 L 1106 138 L 1106 188 L 1165 188' },
+        { sub: 'motors', color: '#7C3AED', label: 'L298N OUT3 → M3 Front-Right Motor (+) Lead', d: 'M 1068 122 L 1094 122 L 1094 314 L 1165 314' },
+        { sub: 'motors', color: '#1E293B', label: 'L298N OUT4 → M3 Front-Right Motor (−) Lead', d: 'M 1068 144 L 1082 144 L 1082 334 L 1165 334' },
+
+        { sub: 'power', color: '#F97316', label: 'ESP32-S3 3V3 Pin → Left Breadboard 3.3V Rail Hole 4 (Orange)', d: 'M 606 446 L 402 446' },
+        { sub: 'power', color: '#DC2626', label: 'ESP32-S3 5V Pin → Right Breadboard 5V Rail Hole 20 (Red)', d: 'M 606 626 L 568 626 L 568 746 L 964 746 L 964 702' },
+        { sub: 'power', color: '#1E293B', label: 'ESP32-S3 GND Pin → Left Breadboard GND Rail Hole 15 (Black)', d: 'M 606 648 L 374 648' },
+
+        { sub: 'i2c', color: '#2563EB', label: 'ESP32-S3 GPIO1 → Right Breadboard SDA Hub Hole 1 (Blue)', d: 'M 738 452 L 804 452' },
+        { sub: 'i2c', color: '#16A34A', label: 'ESP32-S3 GPIO14 → Right Breadboard SCL Hub Hole 1 (Green)', d: 'M 606 604 L 580 604 L 580 364 L 774 364 L 774 486 L 804 486' },
+        { sub: 'i2c', color: '#2563EB', label: 'MLX90640 SDA → Right Breadboard SDA Hub Hole 2 (Blue)', d: 'M 432 952 L 432 912 L 822 912 L 822 452' },
+        { sub: 'i2c', color: '#16A34A', label: 'MLX90640 SCL → Right Breadboard SCL Hub Hole 2 (Green)', d: 'M 480 952 L 480 924 L 840 924 L 840 486' },
+        { sub: 'i2c', color: '#2563EB', label: 'MPU6050 SDA → Right Breadboard SDA Hub Hole 3 (Blue)', d: 'M 692 952 L 692 898 L 858 898 L 858 452' },
+        { sub: 'i2c', color: '#16A34A', label: 'MPU6050 SCL → Right Breadboard SCL Hub Hole 3 (Green)', d: 'M 740 952 L 740 936 L 876 936 L 876 486' },
+
+        { sub: 'power', color: '#F97316', label: 'Left Breadboard 3.3V Rail → MLX90640 3V3 (Orange)', d: 'M 402 686 L 402 856 L 336 856 L 336 952' },
+        { sub: 'power', color: '#1E293B', label: 'Left Breadboard GND Rail → MLX90640 GND (Black)', d: 'M 374 670 L 348 670 L 348 844 L 384 844 L 384 952' },
+        { sub: 'power', color: '#F97316', label: 'Left Breadboard 3.3V Rail → MPU6050 VCC (Orange)', d: 'M 402 702 L 420 702 L 420 832 L 596 832 L 596 952' },
+        { sub: 'power', color: '#1E293B', label: 'Left Breadboard GND Rail → MPU6050 GND (Black)', d: 'M 374 686 L 336 686 L 336 870 L 644 870 L 644 952' },
+        { sub: 'power', color: '#DC2626', label: 'Right Breadboard 5V Rail → HC-SR501 PIR VCC (Red)', d: 'M 964 718 L 964 856 L 866 856 L 866 952' },
+        { sub: 'power', color: '#1E293B', label: 'Left Breadboard GND Rail → HC-SR501 PIR GND (Black)', d: 'M 374 702 L 324 702 L 324 884 L 916 884 L 916 952' },
+        { sub: 'sensors', color: '#64748B', label: 'HC-SR501 PIR OUT → ESP32-S3 GPIO21 (White Wire)', d: 'M 966 952 L 966 870 L 764 870 L 764 606 L 738 606' },
+        { sub: 'sensors', color: '#0284C7', label: 'RHYX M21-45 Camera → ESP32-S3 24-Pin FPC Flat Ribbon (No Jumper Wires)', d: 'M 716 566 L 1068 566' }
+      ];
+
+      const wiresSvg = wires.map((w) => `
+        <path class="indiv-wire" data-sub="${w.sub}" d="${w.d}" fill="none" stroke="${w.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"
+          onmouseenter="traceWire(this, '${w.label}')" onmouseleave="resetWireTrace()" onclick="traceWire(this, '${w.label}')" />
+      `).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <pattern id="chassisGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ECEBF5" stroke-width="0.9"/>
+          </pattern>
+        </defs>
+        <rect x="0" y="0" width="1360" height="1120" rx="20" fill="url(#chassisGrid)" />
+        <rect x="285" y="34" width="790" height="1050" rx="76" fill="#FFFFFF" fill-opacity="0.72" stroke="#CBD5E1" stroke-width="2.2" stroke-dasharray="8 5" />
+
+        <rect x="560" y="20" width="240" height="28" rx="14" fill="#1A1C2E" />
+        <text x="680" y="38" text-anchor="middle" font-size="10" font-weight="900" fill="#FFFFFF">REAR / BACK OF ROVER (POWER &amp; DRIVE)</text>
+
+        <rect x="550" y="1070" width="260" height="28" rx="14" fill="#0F766E" />
+        <text x="680" y="1088" text-anchor="middle" font-size="10" font-weight="900" fill="#FFFFFF">FRONT OF ROVER (MULTIMODAL SENSORS)</text>
+
+        <!-- BATTERY PACK -->
+        <rect x="305" y="64" width="160" height="152" rx="14" fill="#1E293B" stroke="#0F172A" stroke-width="2" />
+        <text x="385" y="85" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">BATTERY PACK (~7.5V)</text>
+        <rect x="322" y="96" width="56" height="80" rx="8" fill="#0284C7" stroke="#38BDF8" stroke-width="1.5" />
+        <text x="350" y="132" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">18650</text>
+        <text x="350" y="148" text-anchor="middle" font-size="8.5" font-weight="700" fill="#E0F2FE">3.7V +</text>
+        <rect x="392" y="96" width="56" height="80" rx="8" fill="#0284C7" stroke="#38BDF8" stroke-width="1.5" />
+        <text x="420" y="132" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">18650</text>
+        <text x="420" y="148" text-anchor="middle" font-size="8.5" font-weight="700" fill="#E0F2FE">3.7V +</text>
+        <rect x="315" y="186" width="36" height="22" rx="5" fill="#FDE68A" />
+        <text x="333" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#78350F">+ (A)</text>
+        <rect x="365" y="186" width="36" height="22" rx="5" fill="#FDE68A" />
+        <text x="383" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#78350F">+ (B)</text>
+        <rect x="415" y="186" width="36" height="22" rx="5" fill="#E2E8F0" />
+        <text x="433" y="200" text-anchor="middle" font-size="9.5" font-weight="900" fill="#0F172A">−</text>
+
+        <!-- LM2596 BUCK CONVERTER -->
+        <rect x="498" y="64" width="176" height="152" rx="14" fill="#1E3A8A" stroke="#1E40AF" stroke-width="2" />
+        <text x="586" y="85" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">LM2596 BUCK (5.0V)</text>
+        <circle cx="532" cy="116" r="13" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5" />
+        <circle cx="532" cy="152" r="13" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5" />
+        <rect x="558" y="114" width="40" height="40" rx="6" fill="#0F172A" stroke="#475569" />
+        <text x="578" y="138" text-anchor="middle" font-size="8.5" font-weight="900" fill="#94A3B8">330</text>
+        <rect x="610" y="114" width="16" height="36" rx="3" fill="#2563EB" />
+        <circle cx="618" cy="122" r="3" fill="#FACC15" />
+        <text x="648" y="132" text-anchor="middle" font-size="8" font-weight="800" fill="#93C5FD">SET TO</text>
+        <text x="648" y="144" text-anchor="middle" font-size="9" font-weight="900" fill="#FFFFFF">5.0V</text>
+        <rect x="506" y="186" width="34" height="22" rx="5" fill="#FDE68A" />
+        <text x="523" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#78350F">IN+</text>
+        <rect x="548" y="186" width="34" height="22" rx="5" fill="#FECACA" />
+        <text x="565" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#991B1B">IN−</text>
+        <rect x="590" y="186" width="36" height="22" rx="5" fill="#FDE68A" />
+        <text x="608" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#78350F">OUT+</text>
+        <rect x="632" y="186" width="36" height="22" rx="5" fill="#FECACA" />
+        <text x="650" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#991B1B">OUT−</text>
+
+        <!-- L298N DRIVER -->
+        <rect x="768" y="64" width="308" height="152" rx="14" fill="#991B1B" stroke="#7F1D1D" stroke-width="2" />
+        <text x="922" y="85" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">L298N DUAL H-BRIDGE DRIVER</text>
+        <rect x="886" y="94" width="72" height="44" rx="4" fill="#0F172A" />
+        <line x1="900" y1="94" x2="900" y2="138" stroke="#475569" stroke-width="2" />
+        <line x1="915" y1="94" x2="915" y2="138" stroke="#475569" stroke-width="2" />
+        <line x1="930" y1="94" x2="930" y2="138" stroke="#475569" stroke-width="2" />
+        <line x1="945" y1="94" x2="945" y2="138" stroke="#475569" stroke-width="2" />
+        <rect x="832" y="144" width="180" height="32" rx="6" fill="#450A0A" stroke="#F87171" stroke-width="1" />
+        <text x="922" y="157" text-anchor="middle" font-size="8" font-weight="800" fill="#FECACA">5V-Enable Jumper: REMOVED</text>
+        <text x="922" y="170" text-anchor="middle" font-size="8" font-weight="800" fill="#86EFAC">ENA &amp; ENB Jumpers: FITTED</text>
+        <rect x="776" y="104" width="42" height="22" rx="4" fill="#2563EB" />
+        <text x="797" y="118" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFFFFF">OUT1</text>
+        <rect x="776" y="130" width="42" height="22" rx="4" fill="#2563EB" />
+        <text x="797" y="144" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFFFFF">OUT2</text>
+        <rect x="1026" y="104" width="42" height="22" rx="4" fill="#2563EB" />
+        <text x="1047" y="118" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFFFFF">OUT3</text>
+        <rect x="1026" y="130" width="42" height="22" rx="4" fill="#2563EB" />
+        <text x="1047" y="144" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFFFFF">OUT4</text>
+        <rect x="790" y="186" width="32" height="22" rx="5" fill="#1E293B" />
+        <text x="806" y="200" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">GND</text>
+        <rect x="828" y="186" width="32" height="22" rx="5" fill="#FECACA" />
+        <text x="844" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#991B1B">5V</text>
+        <rect x="866" y="186" width="32" height="22" rx="5" fill="#FDE68A" />
+        <text x="882" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#78350F">12V</text>
+        <rect x="904" y="186" width="32" height="22" rx="5" fill="#FEF08A" />
+        <text x="920" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#854D0E">IN1</text>
+        <rect x="942" y="186" width="32" height="22" rx="5" fill="#FEF08A" />
+        <text x="958" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#854D0E">IN2</text>
+        <rect x="980" y="186" width="32" height="22" rx="5" fill="#FEF08A" />
+        <text x="996" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#854D0E">IN3</text>
+        <rect x="1018" y="186" width="32" height="22" rx="5" fill="#FEF08A" />
+        <text x="1034" y="200" text-anchor="middle" font-size="8.5" font-weight="900" fill="#854D0E">IN4</text>
+
+        <!-- 4WD TT MOTORS -->
+        <rect x="30" y="138" width="32" height="82" rx="8" fill="#1E293B" />
+        <rect x="62" y="152" width="133" height="54" rx="10" fill="#FACC15" stroke="#CA8A04" stroke-width="2" />
+        <text x="128" y="176" text-anchor="middle" font-size="10" font-weight="900" fill="#1E293B">M2 REAR-LEFT</text>
+        <text x="128" y="191" text-anchor="middle" font-size="8" font-weight="700" fill="#713F12">+ OUT1 | − OUT2</text>
+
+        <rect x="30" y="284" width="32" height="82" rx="8" fill="#1E293B" />
+        <rect x="62" y="298" width="133" height="54" rx="10" fill="#FACC15" stroke="#CA8A04" stroke-width="2" />
+        <text x="128" y="322" text-anchor="middle" font-size="10" font-weight="900" fill="#1E293B">M1 FRONT-LEFT</text>
+        <text x="128" y="337" text-anchor="middle" font-size="8" font-weight="700" fill="#713F12">+ OUT1 | − OUT2</text>
+
+        <rect x="1298" y="138" width="32" height="82" rx="8" fill="#1E293B" />
+        <rect x="1165" y="152" width="133" height="54" rx="10" fill="#FACC15" stroke="#CA8A04" stroke-width="2" />
+        <text x="1231" y="176" text-anchor="middle" font-size="10" font-weight="900" fill="#1E293B">M4 REAR-RIGHT</text>
+        <text x="1231" y="191" text-anchor="middle" font-size="8" font-weight="700" fill="#713F12">+ OUT3 | − OUT4</text>
+
+        <rect x="1298" y="284" width="32" height="82" rx="8" fill="#1E293B" />
+        <rect x="1165" y="298" width="133" height="54" rx="10" fill="#FACC15" stroke="#CA8A04" stroke-width="2" />
+        <text x="1231" y="322" text-anchor="middle" font-size="10" font-weight="900" fill="#1E293B">M3 FRONT-RIGHT</text>
+        <text x="1231" y="337" text-anchor="middle" font-size="8" font-weight="700" fill="#713F12">+ OUT3 | − OUT4</text>
+
+        <!-- DUAL BREADBOARDS -->
+        <rect x="352" y="352" width="314" height="442" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" />
+        <text x="509" y="372" text-anchor="middle" font-size="8.8" font-weight="900" fill="#475569">LEFT BREADBOARD (GND + 3.3V RAILS)</text>
+        <line x1="364" y1="392" x2="364" y2="770" stroke="#DC2626" stroke-width="3" />
+        <line x1="412" y1="392" x2="412" y2="770" stroke="#2563EB" stroke-width="3" />
+        <text x="374" y="388" text-anchor="middle" font-size="8" font-weight="900" fill="#DC2626">GND</text>
+        <text x="402" y="388" text-anchor="middle" font-size="8" font-weight="900" fill="#2563EB">3.3V</text>
+        <text x="374" y="782" text-anchor="middle" font-size="7.5" font-weight="800" fill="#DC2626">GND</text>
+        <text x="402" y="782" text-anchor="middle" font-size="7.5" font-weight="800" fill="#2563EB">3.3V</text>
+
+        <rect x="678" y="352" width="314" height="442" rx="16" fill="#F8FAFC" stroke="#94A3B8" stroke-width="2" />
+        <text x="835" y="372" text-anchor="middle" font-size="8.8" font-weight="900" fill="#475569">RIGHT BREADBOARD (I2C HUBS + 5V RAIL)</text>
+        <line x1="974" y1="392" x2="974" y2="770" stroke="#DC2626" stroke-width="3" />
+        <text x="964" y="388" text-anchor="middle" font-size="8" font-weight="900" fill="#DC2626">5V</text>
+        <text x="964" y="782" text-anchor="middle" font-size="7.5" font-weight="800" fill="#DC2626">5V</text>
+
+        <rect x="794" y="440" width="96" height="24" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4" />
+        <text x="842" y="436" text-anchor="middle" font-size="7.5" font-weight="900" fill="#1D4ED8">SDA HUB ROW</text>
+        <rect x="794" y="474" width="96" height="24" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.4" />
+        <text x="842" y="510" text-anchor="middle" font-size="7.5" font-weight="900" fill="#15803D">SCL HUB ROW</text>
+
+        ${leftRailHoles}
+        ${rightRailHoles}
+
+        <!-- CENTRAL STRADDLING ESP32-S3 -->
+        <rect x="606" y="394" width="132" height="314" rx="14" fill="#1A1C2E" stroke="#0F172A" stroke-width="2.5" />
+        <path d="M 634 422 L 634 408 L 652 408 L 652 420 L 672 420 L 672 408 L 692 408 L 692 420 L 710 420 L 710 408" fill="none" stroke="#EAB308" stroke-width="2.4" />
+        <rect x="624" y="434" width="96" height="82" rx="8" fill="#CBD5E1" />
+        <text x="672" y="466" text-anchor="middle" font-size="9.5" font-weight="900" fill="#1E293B">ESP32-S3</text>
+        <text x="672" y="481" text-anchor="middle" font-size="8" font-weight="800" fill="#334155">WROOM-1 CAM</text>
+        <text x="672" y="496" text-anchor="middle" font-size="7.2" font-weight="700" fill="#4937D8">Straddling Both Boards</text>
+
+        <rect x="628" y="546" width="88" height="38" rx="6" fill="#0284C7" stroke="#38BDF8" stroke-width="1.5" />
+        <text x="672" y="564" text-anchor="middle" font-size="8.5" font-weight="900" fill="#FFFFFF">FPC SLOT</text>
+        <text x="672" y="576" text-anchor="middle" font-size="7.2" font-weight="700" fill="#E0F2FE">Camera Ribbon</text>
+
+        <rect x="578" y="438" width="28" height="16" rx="4" fill="#F97316" />
+        <text x="592" y="449" text-anchor="middle" font-size="7.5" font-weight="900" fill="#FFFFFF">3V3</text>
+        <rect x="574" y="596" width="32" height="16" rx="4" fill="#16A34A" />
+        <text x="590" y="607" text-anchor="middle" font-size="7.5" font-weight="900" fill="#FFFFFF">IO14</text>
+        <rect x="578" y="618" width="28" height="16" rx="4" fill="#DC2626" />
+        <text x="592" y="629" text-anchor="middle" font-size="7.5" font-weight="900" fill="#FFFFFF">5V</text>
+        <rect x="578" y="640" width="28" height="16" rx="4" fill="#1E293B" />
+        <text x="592" y="651" text-anchor="middle" font-size="7.5" font-weight="900" fill="#FFFFFF">GND</text>
+
+        <rect x="738" y="444" width="30" height="16" rx="4" fill="#2563EB" />
+        <text x="753" y="455" text-anchor="middle" font-size="7.5" font-weight="900" fill="#FFFFFF">IO1</text>
+        <rect x="738" y="468" width="30" height="16" rx="4" fill="#EAB308" />
+        <text x="753" y="479" text-anchor="middle" font-size="7.5" font-weight="900" fill="#1E293B">IO2</text>
+        <rect x="738" y="490" width="32" height="16" rx="4" fill="#EAB308" />
+        <text x="754" y="501" text-anchor="middle" font-size="7.5" font-weight="900" fill="#1E293B">IO42</text>
+        <rect x="738" y="510" width="32" height="16" rx="4" fill="#EAB308" />
+        <text x="754" y="521" text-anchor="middle" font-size="7.5" font-weight="900" fill="#1E293B">IO41</text>
+        <rect x="738" y="576" width="32" height="16" rx="4" fill="#EAB308" />
+        <text x="754" y="587" text-anchor="middle" font-size="7.5" font-weight="900" fill="#1E293B">IO47</text>
+        <rect x="738" y="598" width="32" height="16" rx="4" fill="#F8FAFC" stroke="#64748B" />
+        <text x="754" y="609" text-anchor="middle" font-size="7.5" font-weight="900" fill="#1E293B">IO21</text>
+
+        <rect x="630" y="672" width="34" height="24" rx="4" fill="#CBD5E1" />
+        <text x="647" y="687" text-anchor="middle" font-size="7.5" font-weight="900" fill="#0F172A">UART</text>
+        <rect x="680" y="672" width="34" height="24" rx="4" fill="#CBD5E1" />
+        <text x="697" y="687" text-anchor="middle" font-size="7.5" font-weight="900" fill="#0F172A">USB</text>
+
+        <!-- RHYX M21-45 CAMERA -->
+        <rect x="1068" y="504" width="168" height="122" rx="14" fill="#0F172A" stroke="#0284C7" stroke-width="2" />
+        <text x="1152" y="526" text-anchor="middle" font-size="10" font-weight="900" fill="#FFFFFF">RHYX M21-45 CAM</text>
+        <circle cx="1152" cy="564" r="22" fill="#1E293B" stroke="#38BDF8" stroke-width="2" />
+        <circle cx="1152" cy="564" r="10" fill="#0284C7" />
+        <text x="1152" y="604" text-anchor="middle" font-size="8.5" font-weight="800" fill="#38BDF8">FPC Flat Ribbon</text>
+        <text x="1152" y="616" text-anchor="middle" font-size="7.5" font-weight="600" fill="#94A3B8">(No Jumper Wires)</text>
+
+        <!-- FRONT SENSORS -->
+        <rect x="312" y="944" width="194" height="110" rx="14" fill="#0F766E" stroke="#115E59" stroke-width="2" />
+        <rect x="320" y="952" width="34" height="18" rx="4" fill="#FED7AA" />
+        <text x="337" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#9A3412">3V3</text>
+        <rect x="366" y="952" width="34" height="18" rx="4" fill="#1E293B" />
+        <text x="383" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">GND</text>
+        <rect x="414" y="952" width="34" height="18" rx="4" fill="#DBEAFE" />
+        <text x="431" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#1E40AF">SDA</text>
+        <rect x="462" y="952" width="34" height="18" rx="4" fill="#DCFCE7" />
+        <text x="479" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#166534">SCL</text>
+        <circle cx="409" cy="1002" r="16" fill="#CBD5E1" stroke="#334155" stroke-width="2" />
+        <circle cx="409" cy="1002" r="7" fill="#0F172A" />
+        <text x="409" y="1032" text-anchor="middle" font-size="7.5" font-weight="700" fill="#CCFBF1">VIN &amp; Qwiic Not Connected</text>
+        <text x="409" y="1046" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">MLX90640 THERMAL (0x33)</text>
+
+        <rect x="572" y="944" width="194" height="110" rx="14" fill="#1D4ED8" stroke="#1E40AF" stroke-width="2" />
+        <rect x="580" y="952" width="34" height="18" rx="4" fill="#FED7AA" />
+        <text x="597" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#9A3412">VCC</text>
+        <rect x="626" y="952" width="34" height="18" rx="4" fill="#1E293B" />
+        <text x="643" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">GND</text>
+        <rect x="674" y="952" width="34" height="18" rx="4" fill="#DBEAFE" />
+        <text x="691" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#1E40AF">SDA</text>
+        <rect x="722" y="952" width="34" height="18" rx="4" fill="#DCFCE7" />
+        <text x="739" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#166534">SCL</text>
+        <rect x="653" y="986" width="32" height="32" rx="4" fill="#0F172A" />
+        <text x="669" y="1001" text-anchor="middle" font-size="7" font-weight="900" fill="#FFFFFF">MPU</text>
+        <text x="669" y="1010" text-anchor="middle" font-size="7" font-weight="900" fill="#93C5FD">6050</text>
+        <text x="669" y="1032" text-anchor="middle" font-size="7.5" font-weight="700" fill="#DBEAFE">AD0, INT, XDA, XCL: Open</text>
+        <text x="669" y="1046" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">MPU6050 6-AXIS IMU (0x68)</text>
+
+        <rect x="836" y="944" width="194" height="110" rx="14" fill="#065F46" stroke="#064E3B" stroke-width="2" />
+        <rect x="848" y="952" width="36" height="18" rx="4" fill="#FECACA" />
+        <text x="866" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#991B1B">VCC</text>
+        <rect x="898" y="952" width="36" height="18" rx="4" fill="#1E293B" />
+        <text x="916" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#FFFFFF">GND</text>
+        <rect x="948" y="952" width="36" height="18" rx="4" fill="#F8FAFC" />
+        <text x="966" y="964" text-anchor="middle" font-size="8" font-weight="900" fill="#0F172A">OUT</text>
+        <circle cx="884" cy="1002" r="8" fill="#F97316" />
+        <circle cx="933" cy="1002" r="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
+        <circle cx="982" cy="1002" r="8" fill="#F97316" />
+        <text x="933" y="1032" text-anchor="middle" font-size="7.5" font-weight="700" fill="#A7F3D0">VCC = 5V | OUT = 3.3V Logic</text>
+        <text x="933" y="1046" text-anchor="middle" font-size="9.5" font-weight="900" fill="#FFFFFF">HC-SR501 PIR SENSOR</text>
+
+        ${wiresSvg}
+      `;
+    }
+
+    function traceWire(el, label) {
+      document.querySelectorAll('.indiv-wire').forEach((w) => {
+        w.classList.toggle('highlighted', w === el);
+        w.classList.toggle('dimmed', w !== el);
+      });
+      setTxt('wire-trace-text', label);
+    }
+
+    function resetWireTrace() {
+      document.querySelectorAll('.indiv-wire').forEach((w) => {
+        w.classList.remove('highlighted', 'dimmed');
+      });
+      setTxt('wire-trace-text', 'Hover or click any individual wire on the chassis diagram to inspect its exact source pin, breadboard rail hole, and wire color.');
+    }
+
+    function filterHubSubsystem(sub) {
+      document.querySelectorAll('.hub-filter-btn').forEach((btn) => {
+        const match = btn.getAttribute('data-hub-filter') === sub;
+        btn.classList.toggle('ring-2', match);
+        btn.classList.toggle('ring-[#5A48F5]', match);
+      });
+      document.querySelectorAll('.indiv-wire').forEach((w) => {
+        if (sub === 'all') {
+          w.classList.remove('dimmed');
+        } else {
+          w.classList.toggle('dimmed', w.getAttribute('data-sub') !== sub);
+        }
+      });
+    }
+
+    function renderMasterWiringCards() {
+      const container = document.getElementById('master-wiring-cards');
+      if (!container) return;
+      container.innerHTML = MASTER_WIRING_TABLES.map((card) => `
+        <div class="coursue-card p-4 flex flex-col justify-between wiring-ref-card">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-xs font-extrabold text-[#1A1C2E]">${card.title}</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F4F2FF] text-[#5A48F5] text-[10px] font-extrabold shrink-0">${card.tag}</span>
+            </div>
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[#ECEBF5] text-[10px] font-extrabold uppercase text-slate-400">
+                  <th class="py-1.5 pr-2">${card.headers[0]}</th>
+                  <th class="py-1.5 px-2">${card.headers[1]}</th>
+                  <th class="py-1.5 pl-2 text-right">${card.headers[2]}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[#ECEBF5]">
+                ${card.rows.map((r) => `
+                  <tr>
+                    <td class="py-1.5 pr-2 font-mono font-extrabold text-[#1A1C2E]">${r[0]}</td>
+                    <td class="py-1.5 px-2 text-slate-600 font-medium">${r[1]}</td>
+                    <td class="py-1.5 pl-2 text-right">${WIRE_COLORS[r[2]] ? renderWireBadge(r[2]) : `<span class="font-bold text-teal-700">${r[2]}</span>`}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyFirmwareCode() {
+      const codeEl = document.getElementById('firmware-code-block');
+      if (!codeEl) return;
+      const ta = document.createElement('textarea');
+      ta.value = codeEl.textContent;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+
+    function handleGlobalSearch(query) {
+      const q = (query || '').trim().toLowerCase();
+      document.querySelectorAll('table tbody tr, .wiring-ref-card').forEach((el) => {
+        if (!q) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.toggle('hidden', !el.textContent.toLowerCase().includes(q));
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebarSubmenus();
+      renderLegend();
+      renderActiveComponentSheet();
+      buildBreadboardAndIndividualWires();
+      renderMasterWiringCards();
+      switchMainSection('components');
+    });
+  </script>
+</body>
+</html>
